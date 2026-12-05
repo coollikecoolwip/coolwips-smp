@@ -1,16 +1,16 @@
 {
   "updates": [
     {
-      "date": "2026-11-11",
-      "category": "Website",
-      "title": "CoolWips SMP Player Hub",
-      "description": "A central place for server status, connection details, public statistics, support, and community updates. Live stats are shown when the server publishes them."
+      "date": "2026-12-05",
+      "category": "Economy",
+      "title": "Player balances and market prices",
+      "description": "See published in-game bank balances, browse configured buy and sell prices, or look up a linked Minecraft player. Market prices are reference values; use the in-game quote for your final price."
     },
     {
       "date": "2026-11-11",
-      "category": "Community",
-      "title": "Custom domain and email setup",
-      "description": "The public website uses coolwip.xyz. Custom-domain staff email is configured through Amelu."
+      "category": "Website",
+      "title": "CoolWips SMP Player Hub",
+      "description": "Check live server status, find the right connection address, and read the joining guide for Java and Bedrock."
     }
   ],
   "events": []

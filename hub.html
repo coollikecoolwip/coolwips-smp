@@ -8,7 +8,7 @@
 <link rel="icon" type="image/webp" href="assets/coolwips-logo-v2.webp">
 <link rel="canonical" href="https://coolwip.xyz/hub.html">
 <link rel="stylesheet" href="assets/hub.css?v=1">
-<link rel="stylesheet" href="assets/hub-polish.css?v=1">
+<link rel="stylesheet" href="assets/hub-polish.css?v=2">
 <title>Player Hub | CoolWips SMP</title>
 </head>
 <body>
@@ -61,7 +61,7 @@
 <section id="status" class="view" aria-labelledby="status-title">
  <div class="section-head"><div><div class="kicker">01 / CONNECTIVITY</div><h2 id="status-title">Live server status</h2><p>Public status checks, updated on request and periodically. An unavailable check does not necessarily mean the server is offline.</p></div><button class="outline" id="refresh-status" type="button">↻ Refresh</button></div>
  <div class="grid two">
-  <article class="panel status-card"><div class="panel-top"><div class="edition">JAVA EDITION · 26.2</div><span class="status-pill" id="java-state">Checking…</span></div><h3 id="java-address">play.coolwip.xyz</h3><div class="stat-line"><strong id="java-count">—</strong><span>players online</span></div><div class="minor" id="java-version">Configured Java version: 26.2</div><button class="copy" data-copy-address="java" type="button">Copy Java address</button></article>
+  <article class="panel status-card"><div class="panel-top"><div class="edition java-edition-label">Java Edition <strong class="java-build-chip" id="java-build-chip">26.2</strong></div><span class="status-pill" id="java-state">Checking…</span></div><h3 id="java-address">play.coolwip.xyz</h3><div class="stat-line"><strong id="java-count">—</strong><span>players online</span></div><div class="minor" id="java-version">Configured Java version: 26.2</div><button class="copy" data-copy-address="java" type="button">Copy Java address</button></article>
   <article class="panel status-card"><div class="panel-top"><div class="edition">BEDROCK EDITION</div><span class="status-pill" id="bedrock-state">Checking…</span></div><h3 id="bedrock-address">—</h3><div class="stat-line"><strong id="bedrock-count">—</strong><span>players online</span></div><div class="minor" id="bedrock-version">Checking version…</div><button class="copy" data-copy-address="bedrock" type="button">Copy Bedrock address</button></article>
  </div><p class="data-note" id="status-note">Java checks use mcstatus.io. Bedrock uses the NetherNet-aware <a href="https://icefetch.tools.kt04.com/" target="_blank" rel="noopener noreferrer">iceFetch</a> status service. If a check is unavailable, try joining in Minecraft.</p>
 </section>
@@ -74,21 +74,21 @@
  <article class="panel info"><h3>Connecting from a console?</h3><p>Use the <a href="./#console">console joining guide</a>. If your Minecraft account must be linked to Discord before joining, follow the <a href="./#link-account">account linking steps</a>.</p></article>
 </section>
 <section id="leaderboards" class="view" aria-labelledby="leaderboards-title" hidden>
- <div class="section-head"><div><div class="kicker">03 / COMPETITION</div><h2 id="leaderboards-title">Player leaderboards</h2><p>Rankings for money, kills, and playtime. Only data published by the server is displayed.</p></div></div>
- <div class="toolbar"><label class="sr-only" for="leaderboard-search">Search players</label><input id="leaderboard-search" type="search" placeholder="Search a username…"><label class="sr-only" for="leaderboard-sort">Sort by</label><select id="leaderboard-sort"><option value="balance">Highest balance</option><option value="kills">Most kills</option><option value="playtimeHours">Most playtime</option></select></div>
- <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Rank</th><th>Player</th><th>Balance</th><th>Kills</th><th>Playtime</th></tr></thead><tbody id="leaderboard-rows"></tbody></table></div><p class="empty" id="leaderboard-empty">Player statistics haven't been connected yet.</p></div>
- <p class="data-note" id="leaderboard-updated">Waiting for a public statistics export from the Minecraft server.</p>
+ <div class="section-head"><div><div class="kicker">03 / COMPETITION</div><h2 id="leaderboards-title">Player leaderboards</h2><p>Rankings by in-game bank balance for linked Minecraft players.</p></div></div>
+ <div class="toolbar"><label class="sr-only" for="leaderboard-search">Search players</label><input id="leaderboard-search" type="search" placeholder="Search a username…"><label class="sr-only" for="leaderboard-sort">Sort by</label><select id="leaderboard-sort"><option value="balance">Highest balance</option><option value="name">Player name (A–Z)</option></select></div>
+ <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Rank</th><th>Player</th><th>Bank balance</th></tr></thead><tbody id="leaderboard-rows"></tbody></table></div><p class="empty" id="leaderboard-empty">Loading published bank balances…</p></div>
+ <p class="data-note" id="leaderboard-updated">Only verified linked player accounts appear.</p>
 </section>
 <section id="market" class="view" aria-labelledby="market-title" hidden>
- <div class="section-head"><div><div class="kicker">04 / ECONOMY</div><h2 id="market-title">Economy market</h2><p>Explore published buy and sell prices. Price history and change indicators appear when supplied by the economy export.</p></div></div>
+ <div class="section-head"><div><div class="kicker">04 / ECONOMY</div><h2 id="market-title">Economy market</h2><p>Browse the server’s configured item prices before tax and per-player selling adjustments. Check in-game for your final quote.</p></div></div>
  <div class="toolbar"><label class="sr-only" for="market-search">Search items</label><input id="market-search" type="search" placeholder="Search an item…"><label class="sr-only" for="market-category">Category</label><select id="market-category"><option value="">All categories</option></select></div>
- <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Item</th><th>Category</th><th>Buy</th><th>Sell</th><th>Change</th></tr></thead><tbody id="market-rows"></tbody></table></div><p class="empty" id="market-empty">Live economy prices have not been connected yet.</p></div>
- <p class="data-note" id="market-updated">Waiting for a public economy export from the Minecraft server.</p>
+ <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Item</th><th>Category</th><th>Base buy</th><th>Base sell</th></tr></thead><tbody id="market-rows"></tbody></table></div><p class="empty" id="market-empty">Loading configured economy prices…</p></div>
+ <p class="data-note" id="market-updated">These are reference prices, not player-specific quotes.</p>
 </section>
 <section id="players" class="view" aria-labelledby="players-title" hidden>
  <div class="section-head"><div><div class="kicker">05 / PLAYERS</div><h2 id="players-title">Player profiles</h2><p>Search a Minecraft Java username to view its skin and any public statistics shared by the server. Hidden bases and private locations are never displayed.</p></div></div>
- <form class="toolbar" id="player-form"><label class="sr-only" for="player-search">Minecraft username</label><input id="player-search" maxlength="16" required pattern="[A-Za-z0-9_]{3,16}" placeholder="Minecraft username" autocomplete="off"><button class="primary small" type="submit">Look up</button></form>
- <div class="panel profile" id="player-profile" hidden><img id="player-avatar" src="assets/coolwips-logo-v2.webp" width="104" height="104" alt="Minecraft player avatar"><div><h3 id="player-name"></h3><p id="player-summary"></p><div class="profile-stats" id="player-stats"></div></div></div>
+ <form class="toolbar" id="player-form"><label class="sr-only" for="player-search">Minecraft username</label><input id="player-search" maxlength="17" required pattern="[A-Za-z0-9_]{3,16}|[.][A-Za-z0-9_]{1,16}" placeholder="Minecraft username" autocomplete="off"><button class="primary small" type="submit">Look up</button></form>
+ <div class="panel profile" id="player-profile" hidden><img id="player-avatar" src="assets/coolwips-logo-v2.webp" width="104" height="104" alt="Minecraft player avatar"><div><h3 id="player-name"></h3><p id="player-summary" role="status"></p><div class="profile-stats" id="player-stats"></div></div></div>
  <p class="data-note" id="player-help">Player skins come from a public third-party avatar service. Stats are shown only when supplied by CoolWips SMP.</p>
 </section>
 <section id="reports" class="view" aria-labelledby="reports-title" hidden>
@@ -108,7 +108,7 @@
 </section>
 <footer class="hub-footer"><span>© <span id="year"></span> CoolWips SMP</span><span>Community-made • Not affiliated with Mojang or Microsoft</span><a href="./">Return to main site</a></footer>
 </main></div>
-<script src="assets/hub-config.js?v=4"></script>
-<script src="assets/hub.js?v=5" defer></script>
+<script src="assets/hub-config.js?v=5"></script>
+<script src="assets/hub.js?v=6" defer></script>
 <script src="assets/hub-navigation.js?v=1" defer></script>\n<script src="assets/selfhost-hub.js?v=1" defer></script>
 </body></html>

@@ -159,3 +159,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
  .hero h1 em{animation:none}
  .features .feature:hover,.help-card:hover,.staff-card:hover,.report-card:hover{transform:none}
 }
+/* The Join panel uses the actual CoolWips logo, not a text placeholder. */
+.join-right .join-real-logo{position:relative;width:min(68%,280px);height:auto;aspect-ratio:1;object-fit:contain;max-width:100%;filter:drop-shadow(0 13px 34px rgba(111,57,164,.45));margin:24px}
+
+.reports-grid{align-items:start}
+.public-report-details>summary{list-style:none;display:inline-flex;cursor:pointer;min-height:44px;align-items:center}
+.public-report-details>summary::-webkit-details-marker{display:none}
+.public-report-details[open]>summary{margin-bottom:1rem}
+.public-report-form,#public-ticket-form{display:grid;gap:1rem;min-width:0}
+.public-report-form label,#public-ticket-form label{display:grid;gap:.375rem;font-size:.875rem;color:#eee2f7}
+.public-report-form :is(input,select,textarea),#public-ticket-form input{width:100%;min-width:0;border:1px solid #75548d;background:#17101f;color:#f8f0fc;border-radius:9px;padding:.7rem .8rem;font:inherit;min-height:44px}
+.public-report-form :focus-visible,#public-ticket-form :focus-visible,.public-report-details>summary:focus-visible{outline:3px solid #e1b4ff;outline-offset:2px}
+.public-report-form textarea{resize:vertical}
+.report-location-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+.public-report-form button,#public-ticket-form button{justify-self:start;min-height:44px}
+.public-ticket-card{margin-top:20px;padding:clamp(1rem,3vw,1.5rem);border:1px solid #513a64;border-radius:14px;background:#1e1429}
+.public-report-feedback{font-size:.9rem;overflow-wrap:anywhere;margin:0;color:#efdcff}
+.public-report-feedback:empty{display:none}
+.public-report-receipt{display:block;max-width:100%;overflow-wrap:anywhere;user-select:all;font-family:ui-monospace,monospace}
+@media(max-width:540px){.report-location-fields{grid-template-columns:minmax(0,1fr)}}

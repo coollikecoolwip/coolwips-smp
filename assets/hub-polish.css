@@ -150,3 +150,14 @@ tbody tr:hover td{background:#bb8ce30a}
  .hero-actions{display:grid;grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Readable build number and compact published player profiles. */
+.java-edition-label{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.java-edition-label .java-build-chip{color:#fbf5ff;background:#41225c;border:1px solid #976bbb;border-radius:8px;padding:.26rem .57rem;line-height:1.2;letter-spacing:.01em;font:700 1rem/1.2 system-ui,sans-serif}
+#java-version{color:#d8c8e7;font-size:.94rem;font-weight:600}
+#player-profile .profile-stats{display:flex;gap:.65rem;flex-wrap:wrap}
+#player-profile .profile-fact{display:grid;gap:.2rem;min-width:10rem;padding:.75rem 1rem;border:1px solid #6e5084;border-radius:10px;background:#332244;color:#f9edff}
+#player-profile .profile-fact small{color:#e4cdea;text-transform:uppercase;letter-spacing:.05em;font-size:.7rem}
+#player-profile .profile-fact strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
+#player-profile .profile-fact-note{font-size:.82rem;color:#d8c8e7;margin-top:.65rem}
+@media(max-width:420px){#player-profile{align-items:flex-start;flex-wrap:wrap}#player-profile .profile-fact{min-width:min(100%,10rem)}}
