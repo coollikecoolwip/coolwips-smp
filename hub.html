@@ -8,7 +8,7 @@
 <link rel="icon" type="image/webp" href="assets/coolwips-logo-v2.webp">
 <link rel="canonical" href="https://coolwip.xyz/hub.html">
 <link rel="stylesheet" href="assets/hub.css?v=1">
-<link rel="stylesheet" href="assets/hub-polish.css?v=3">
+<link rel="stylesheet" href="assets/hub-polish.css?v=4">
 <title>Player Hub | CoolWips SMP</title>
 </head>
 <body>
@@ -23,8 +23,8 @@
   </nav>
 </header>
 <div class="mobile-switcher">
-  <label for="hub-section-select">Go to</label>
-  <select id="hub-section-select" aria-label="Choose Player Hub section">
+  <label for="hub-section-select">Browse Player Hub</label>
+  <select id="hub-section-select" >
     <option value="status">Server status</option>
     <option value="join">How to join</option>
     <option value="leaderboards">Leaderboards</option>
@@ -50,16 +50,17 @@
   <a data-tab="updates" href="#updates"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h5"/></svg><span>News &amp; events</span></a>
   <div class="side-bottom"><span class="dot"></span> Java + Bedrock crossplay</div>
 </nav>
-<main id="main" class="main">
-<section class="hero">
- <div class="eyebrow">COOLWIPS SMP / PLAYER DASHBOARD</div>
- <h1>Everything CoolWips.<br><em>One place.</em></h1>
- <p>Check server status, copy your IP, explore player stats, and find support without hunting through Discord channels.</p>
- <div class="hero-actions"><a class="action primary" href="#join">Get server IPs →</a><a class="action secondary" href="#reports">Need help?</a></div>
+<main id="main" class="main" tabindex="-1">
+<section class="hero hub-compact-hero" aria-labelledby="hub-title">
+ <div><div class="eyebrow">COOLWIPS SMP</div><h1 id="hub-title">Player Hub</h1>
+ <p>Check the server, find a player, or get help.</p></div>
+ <div class="hero-actions"><a class="action primary" href="#join">Join server</a><a class="action secondary" href="#reports">Get support</a></div>
 </section>
 <div class="notice-global" id="global-notice" role="status" aria-live="polite" hidden></div>
+<input id="hub-copy-fallback" class="hub-copy-fallback" aria-label="Text to copy" readonly hidden>
 <section id="status" class="view" aria-labelledby="status-title">
  <div class="section-head"><div><div class="kicker">01 / CONNECTIVITY</div><h2 id="status-title">Live server status</h2><p>Public status checks, updated on request and periodically. An unavailable check does not necessarily mean the server is offline.</p></div><button class="outline" id="refresh-status" type="button">↻ Refresh</button></div>
+ <form class="toolbar status-player-lookup" id="quick-player-form"><label class="sr-only" for="quick-player-search">Find a Java or Bedrock player</label><input id="quick-player-search" type="search" maxlength="17" required placeholder="Find a player by in-game name"><button class="outline" type="submit">Find player</button></form>
  <div class="grid two">
   <article class="panel status-card"><div class="panel-top"><div class="edition java-edition-label">Java Edition <strong class="java-build-chip" id="java-build-chip">26.2</strong></div><span class="status-pill" id="java-state">Checking…</span></div><h3 id="java-address">play.coolwip.xyz</h3><div class="stat-line"><strong id="java-count">—</strong><span>players online</span></div><div class="minor" id="java-version">Configured Java version: 26.2</div><button class="copy" data-copy-address="java" type="button">Copy Java address</button></article>
   <article class="panel status-card"><div class="panel-top"><div class="edition">BEDROCK EDITION</div><span class="status-pill" id="bedrock-state">Checking…</span></div><h3 id="bedrock-address">—</h3><div class="stat-line"><strong id="bedrock-count">—</strong><span>players online</span></div><div class="minor" id="bedrock-version">Checking version…</div><button class="copy" data-copy-address="bedrock" type="button">Copy Bedrock address</button></article>
@@ -74,28 +75,54 @@
  <article class="panel info"><h3>Connecting from a console?</h3><p>Use the <a href="./#console">console joining guide</a>. If your Minecraft account must be linked to Discord before joining, follow the <a href="./#link-account">account linking steps</a>.</p></article>
 </section>
 <section id="leaderboards" class="view" aria-labelledby="leaderboards-title" hidden>
- <div class="section-head"><div><div class="kicker">03 / COMPETITION</div><h2 id="leaderboards-title">Player leaderboards</h2><p>Rankings by in-game bank balance for linked Minecraft players.</p></div></div>
+ <div class="section-head"><div><div class="kicker">03 / COMPETITION</div><h2 id="leaderboards-title">Player leaderboards</h2><p>Rankings by in-game bank balance for linked Minecraft players.</p></div><button class="outline hub-share-link" type="button" data-share-view="leaderboards">Copy section link</button></div>
  <div class="toolbar"><label class="sr-only" for="leaderboard-search">Search players</label><input id="leaderboard-search" type="search" placeholder="Search a username…"><label class="sr-only" for="leaderboard-sort">Sort by</label><select id="leaderboard-sort"><option value="balance">Highest balance</option><option value="name">Player name (A–Z)</option></select></div>
- <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Rank</th><th>Player</th><th>Bank balance</th></tr></thead><tbody id="leaderboard-rows"></tbody></table></div><p class="empty" id="leaderboard-empty">Loading published bank balances…</p></div>
+ <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th scope="col">Overall rank</th><th scope="col">Player</th><th scope="col" class="hub-amount">Bank balance</th></tr></thead><tbody id="leaderboard-rows"></tbody></table></div><p class="empty" id="leaderboard-empty">Loading published bank balances…</p></div>
  <p class="data-note" id="leaderboard-updated">Only verified linked player accounts appear.</p>
 </section>
 <section id="market" class="view" aria-labelledby="market-title" hidden>
- <div class="section-head"><div><div class="kicker">04 / ECONOMY</div><h2 id="market-title">Economy market</h2><p>Browse the server’s configured item prices before tax and per-player selling adjustments. Check in-game for your final quote.</p></div></div>
- <div class="toolbar"><label class="sr-only" for="market-search">Search items</label><input id="market-search" type="search" placeholder="Search an item…"><label class="sr-only" for="market-category">Category</label><select id="market-category"><option value="">All categories</option></select></div>
- <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Item</th><th>Category</th><th>Base buy</th><th>Base sell</th></tr></thead><tbody id="market-rows"></tbody></table></div><p class="empty" id="market-empty">Loading configured economy prices…</p></div>
- <p class="data-note" id="market-updated">These are reference prices, not player-specific quotes.</p>
+ <div class="section-head"><div><div class="kicker">04 / ECONOMY</div><h2 id="market-title">Economy market</h2><p>Browse the server’s configured item prices before tax and per-player selling adjustments. Check in-game for your final quote.</p></div><button class="outline hub-share-link" type="button" data-share-view="market">Copy section link</button></div>
+ <div class="toolbar"><label class="sr-only" for="market-search">Search items</label><input id="market-search" type="search" placeholder="Search an item…"><label class="sr-only" for="market-category">Trading availability</label><select id="market-category"><option value="">All trading options</option></select></div>
+ <div class="market-meta"><p class="data-note" id="market-updated">Checking price freshness…</p><p class="data-note" id="market-count" role="status">Loading prices…</p></div>
+ <div class="panel table-panel"><div class="table-scroll market-table-scroll" tabindex="0" aria-label="Economy market items"><table role="table" aria-label="Base trading prices"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Trading availability</th><th scope="col" role="columnheader" class="hub-amount">Base buy</th><th scope="col" role="columnheader" class="hub-amount">Base sell</th></tr></thead><tbody id="market-rows" role="rowgroup"></tbody></table></div><p class="empty" id="market-empty">Loading configured economy prices…</p></div>
+ <button id="market-more" class="outline" type="button" hidden>Show more items</button>
 </section>
 <section id="players" class="view" aria-labelledby="players-title" hidden>
- <div class="section-head"><div><div class="kicker">05 / PLAYERS</div><h2 id="players-title">Player profiles</h2><p>Search a Minecraft Java username to view its skin and any public statistics shared by the server. Hidden bases and private locations are never displayed.</p></div></div>
- <form class="toolbar" id="player-form"><label class="sr-only" for="player-search">Minecraft username</label><input id="player-search" maxlength="17" required pattern="[A-Za-z0-9_]{3,16}|[.][A-Za-z0-9_]{1,16}" placeholder="Minecraft username" autocomplete="off"><button class="primary small" type="submit">Look up</button></form>
+ <div class="section-head"><div><div class="kicker">05 / PLAYERS</div><h2 id="players-title">Player profiles</h2><p>Search a Java username or a linked Bedrock name. Use the name shown on the leaderboard, including its leading dot for Bedrock.</p></div></div>
+ <form class="toolbar" id="player-form"><label class="sr-only" for="player-search">Java or Bedrock player name</label><input id="player-search" maxlength="17" required pattern="[A-Za-z0-9_]{3,16}|[.][A-Za-z0-9_]{1,16}" placeholder="e.g. Steve or .BedrockName" autocomplete="off"><button class="primary small" type="submit">Look up</button></form>
  <div class="panel profile" id="player-profile" hidden><img id="player-avatar" src="assets/coolwips-logo-v2.webp" width="104" height="104" alt="Minecraft player avatar"><div><h3 id="player-name"></h3><p id="player-summary" role="status"></p><div class="profile-stats" id="player-stats"></div></div></div>
  <p class="data-note" id="player-help">Player skins come from a public third-party avatar service. Stats are shown only when supplied by CoolWips SMP.</p>
 </section>
 <section id="reports" class="view" aria-labelledby="reports-title" hidden>
- <div class="section-head"><div><div class="kicker">06 / SUPPORT</div><h2 id="reports-title">Reports &amp; appeals</h2><p>Submit a player report, claim or waypoint issue, or moderation appeal. Never include passwords, home addresses, or other sensitive personal information.</p></div></div>
- <div class="grid two">
-  <article class="panel"><h3>Submit a report</h3><form id="report-form" class="form-stack"><label>Issue type<select id="report-category" required><option value="player">Player report</option><option value="appeal">Ban / punishment appeal</option><option value="claim">Claim issue</option><option value="waypoint">Waypoint issue</option><option value="other">Other</option></select></label><label>Your Minecraft username<input id="report-username" maxlength="32" required placeholder="Your in-game name"></label><label>What happened?<textarea id="report-details" required minlength="12" maxlength="2000" rows="6" placeholder="Describe the issue, dates, and relevant Minecraft usernames."></textarea></label><button class="primary" type="submit" id="submit-report">Submit report</button><p class="minor" id="report-mode">Report submissions use email until a private ticket database is connected.</p><output id="report-result" aria-live="polite"></output></form></article>
-  <article class="panel"><h3>Track a ticket</h3><p class="minor">When the secure ticket backend is configured, you will receive a private reference code for status checks.</p><form id="ticket-form" class="form-stack"><label>Ticket reference<input id="ticket-code" maxlength="48" autocomplete="off" placeholder="Ticket code"></label><button class="outline" type="submit">Check status</button><output id="ticket-result" aria-live="polite"></output></form><div class="mini-rule"></div><p>Prefer Discord? <a href="https://discord.gg/KDA3Z7n954" target="_blank" rel="noopener noreferrer">Contact staff in the CoolWips SMP Discord ↗</a></p></article>
+ <div class="section-head"><div><div class="kicker">06 / SUPPORT</div><h2 id="reports-title">Reports &amp; appeals</h2><p>Submit a player report, claim or waypoint issue, or moderation appeal. Never include passwords, home addresses, or other sensitive personal information.</p></div><button class="outline hub-share-link" type="button" data-share-view="reports">Copy section link</button></div>
+ <div class="report-jump-links"><a class="action primary" href="#reports?view=new">Write a report</a><a class="action secondary" href="#reports?view=track">Track a report</a></div>
+ <div class="grid two report-workspace">
+  <article class="panel" id="report-entry"><h3>Submit a report</h3>
+   <form id="report-form" class="form-stack" method="post">
+    <label for="report-category">Issue type<select id="report-category" required><option value="player">Player report</option><option value="appeal">Ban / punishment appeal</option><option value="claim">Claim issue</option><option value="waypoint">Waypoint issue</option><option value="other">Other</option></select></label>
+    <label for="report-username">Your Minecraft username<input id="report-username" maxlength="32" minlength="2" required placeholder="Your in-game name"></label>
+    <fieldset id="report-location" class="report-location" hidden><legend>In-game location</legend>
+     <label for="report-reference"><span id="report-reference-label">Claim or waypoint name</span><input id="report-reference" maxlength="120" placeholder="Name shown in-game" disabled></label>
+     <label for="report-world">World<select id="report-world" disabled><option value="">Select world</option><option>Overworld</option><option>Nether</option><option>The End</option><option>Other / not sure</option></select></label>
+     <label for="report-coordinates">Coordinates (optional)<input id="report-coordinates" maxlength="70" placeholder="X, Y, Z" disabled></label>
+    </fieldset>
+    <p class="report-privacy" id="report-privacy">Staff can see your report. Do not include passwords, home addresses, or private personal information.</p>
+    <label for="report-details">What happened?<textarea id="report-details" aria-describedby="report-privacy" required minlength="12" maxlength="1600" rows="5" placeholder="Describe the issue and relevant Minecraft usernames."></textarea></label>
+    <button class="primary" type="submit" id="submit-report" disabled>Submit report</button>
+    <p class="minor" id="report-mode">Connecting to the private report service…</p>
+    <output id="report-result" aria-live="polite"></output>
+   </form>
+   <section class="report-receipt" id="report-receipt" aria-labelledby="report-receipt-title" tabindex="-1" hidden>
+    <h4 id="report-receipt-title">Report received</h4><p>Keep this ticket code private. You’ll need it to check the report status.</p>
+    <code id="report-receipt-code"></code>
+    <div class="report-receipt-actions"><button class="outline" id="copy-ticket-code" type="button">Copy code</button><button class="primary" id="track-new-report" type="button">Track this report</button></div>
+    <p id="report-receipt-note" class="minor" role="status"></p>
+   </section>
+  </article>
+  <article class="panel" id="report-tracker"><h3>Track a report</h3><p class="minor">Have a private ticket code? Check the current status here.</p>
+   <form id="ticket-form" class="form-stack" method="post"><label for="ticket-code">Ticket code<input id="ticket-code" maxlength="48" minlength="48" pattern="[0-9a-fA-F]{48}" required autocomplete="off" spellcheck="false" placeholder="Enter your 48-character ticket code"></label><button class="outline" id="check-ticket" type="submit" disabled>Check status</button><output id="ticket-result" aria-live="polite"></output></form>
+   <div class="mini-rule"></div><p>Need help submitting? <a href="https://discord.gg/KDA3Z7n954" target="_blank" rel="noopener noreferrer">Ask in the CoolWips SMP Discord</a>. Don’t share your ticket code publicly.</p>
+  </article>
  </div>
 </section>
 <section id="staff" class="view" aria-labelledby="staff-title" hidden>
@@ -104,12 +131,12 @@
 </section>
 <section id="updates" class="view" aria-labelledby="updates-title" hidden>
  <div class="section-head"><div><div class="kicker">08 / COMMUNITY</div><h2 id="updates-title">News &amp; events</h2><p>Official CoolWips SMP website announcements and scheduled community events.</p></div></div>
- <div class="grid two"><div><h3 class="column-label">Latest updates</h3><div id="updates-list" class="feed"></div></div><div><h3 class="column-label">Upcoming events</h3><div id="events-list" class="feed"></div></div></div>
+ <div class="grid two"><div><h3 class="column-label">What changed</h3><div id="updates-list" class="feed"></div></div><div><h3 class="column-label">Upcoming events</h3><div id="events-list" class="feed"></div></div></div>
 </section>
 <footer class="hub-footer"><span>© <span id="year"></span> CoolWips SMP</span><span>Community-made • Not affiliated with Mojang or Microsoft</span><a href="./">Return to main site</a></footer>
 </main></div>
 <script src="assets/hub-config.js?v=5"></script>
-<script src="assets/hub.js?v=6" defer></script>
-<script src="assets/hub-navigation.js?v=1" defer></script>
-<script src="assets/selfhost-hub.js?v=1" defer></script>
+<script src="assets/hub.js?v=7" defer></script>
+<script src="assets/hub-navigation.js?v=2" defer></script>
+<script src="assets/selfhost-hub.js?v=2" defer></script>
 </body></html>

@@ -4,7 +4,29 @@
       "date": "2026-12-05",
       "category": "Economy",
       "title": "Player balances and market prices",
-      "description": "See published in-game bank balances, browse configured buy and sell prices, or look up a linked Minecraft player. Market prices are reference values; use the in-game quote for your final price."
+      "description": "See published in-game bank balances, browse configured buy and sell prices, or look up a linked Minecraft player. Market prices are reference values; use the in-game quote for your final price.",
+      "changes": [
+        {
+          "label": "Linked players now appear in the public bank balance rankings.",
+          "link": "leaderboards",
+          "linkLabel": "View rankings"
+        },
+        {
+          "label": "The market displays configured buy and sell prices before tax or volume adjustments.",
+          "link": "market",
+          "linkLabel": "Browse market"
+        },
+        {
+          "label": "Player profiles show published balances and overall rank.",
+          "link": "players",
+          "linkLabel": "Look up a player"
+        },
+        {
+          "label": "Waypoint and claim reports are private and include a ticket code.",
+          "link": "reports",
+          "linkLabel": "Open reports"
+        }
+      ]
     },
     {
       "date": "2026-11-11",

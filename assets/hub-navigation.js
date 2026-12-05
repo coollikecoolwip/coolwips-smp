@@ -14,7 +14,7 @@
     updates:'News and events'
   };
   const activeSection = () => {
-    const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    const id = location.hash.replace(/^#/, '').split('?')[0];
     return validSections.has(id) ? id : 'status';
   };
   const sync = () => {
@@ -31,7 +31,7 @@
     sync();
     // Every tool starts from its own title instead of retaining the scroll
     // position of a previously selected view.
-    requestAnimationFrame(() => window.scrollTo({top:0,behavior:'instant'}));
+    if(activeSection()!=='reports'||!location.hash.includes('?view='))requestAnimationFrame(() => window.scrollTo({top:0,behavior:'instant'}));
   });
   sync();
 })();

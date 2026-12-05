@@ -178,3 +178,88 @@ tbody tr:hover td{background:#bb8ce30a}
  #market th:nth-child(n+3){width:22%}
 }
 
+
+
+/* Player Hub audit: actionable states and compact responsive tools. */
+.hub-compact-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(18px,3.2vw,42px);margin-bottom:24px}
+.hub-compact-hero h1{font-size:clamp(30px,3.6vw,49px);margin:4px 0 5px}
+.hub-compact-hero p{font-size:clamp(.83rem,1.5vw,.9rem)}
+.hub-compact-hero .hero-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0}
+.hub-compact-hero .action,.hub-share-link,.status-player-lookup button,.report-jump-links .action,.report-receipt-actions button,#market-more{min-height:44px;align-content:center}
+.status-player-lookup{flex-wrap:nowrap;align-items:stretch}
+.status-player-lookup input{min-width:0;flex:1 1 auto}
+.status-player-lookup button{white-space:nowrap}
+.hub-share-link{flex:none}
+.hub-copy-fallback{width:100%;margin-bottom:12px}
+.status-card .panel-top{gap:8px;flex-wrap:wrap;align-items:center}
+.status-pill.checking{color:#ebcbfa;background:#342147;border-color:#8963a4}
+.status-pill.unavailable{color:#f9e0a4;background:#423112;border-color:#9d7d36}
+.hub-amount{text-align:right;font-variant-numeric:tabular-nums}
+#leaderboards .leaderboard-row{cursor:pointer}
+#leaderboards .leaderboard-row:is(:hover,:focus-within){background:#30213e}
+#leaderboards .player-link{display:flex;gap:8px;align-items:center;justify-content:space-between;white-space:normal;overflow-wrap:anywhere;padding:5px 0}
+#leaderboards .player-chevron{font-size:1.22rem;line-height:1;color:#e3c3ff;font-weight:700}
+.market-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.market-meta p{margin:0;color:#d8c8e7}
+#market-count{font-weight:700;white-space:nowrap}
+.market-table-scroll{max-height:65vh;overflow:auto;scrollbar-gutter:stable}
+.market-table-scroll thead{position:sticky;top:0;z-index:1;background:#2c203c}
+.market-table-scroll table{border-collapse:separate;border-spacing:0}
+.market-cell-label{display:none}
+.market-item .no-price{color:#c7b7d3;font-size:.83em}
+#market-more:not([hidden]){margin-top:12px;display:inline-flex}
+.report-jump-links,.report-receipt-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.report-workspace{align-items:start}
+.report-location:not([hidden]){min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:1px solid #694f82;border-radius:10px;padding:11px}
+.report-location legend{padding:0 6px;color:#e5cefa}
+.report-location label:first-of-type{grid-column:1/-1}
+.report-privacy{margin:0;color:#f8dbad;border-inline-start:3px solid #b98d40;padding:6px 9px;background:#2d2218;border-radius:4px;font-size:.84rem}
+.report-receipt:not([hidden]){margin-top:12px;padding:15px;background:#2b2039;border:1px solid #8d69a8;border-radius:10px}
+.report-receipt h4{font-size:1.08rem;margin:0 0 5px}
+.report-receipt p{margin:0 0 10px}
+#report-receipt-code{display:block;padding:9px;background:#181120;border:1px solid #634979;border-radius:6px;overflow-wrap:anywhere;user-select:all;color:#f7e9ff;margin-bottom:11px}
+.report-receipt-actions{margin-bottom:0}
+#report-receipt-note:not(:empty){margin-top:8px}
+#reports output:empty{display:none}
+#reports output:not(:empty){display:block;padding:10px 12px;border:1px solid #694f82;background:#281c34;border-radius:8px;overflow-wrap:anywhere}
+#reports output[data-state=error]{background:#361e29;color:#ffdbdf;border-color:#ab6473}
+#reports output[data-state=success]{background:#1c342b;color:#c5f7dc;border-color:#4e926e}
+.report-support-code{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.report-support-code code{color:#fff1f3}
+#reports .support-copy{min-height:44px}
+.temporary-copy{width:100%;min-width:0}
+.hub-inline-note{margin:0;background:#22182d;padding:12px 14px;border-inline-start:3px solid #8461a3;border-radius:6px;color:#e8d6f4}
+.feed-latest{border-color:#8d69a8;background:#2a1d36}
+.feed-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.feed-changes{padding-inline-start:1.25rem;margin:14px 0 0;color:#e8daf2}
+.feed-changes li+li{margin-block-start:8px}
+.feed-changes a{display:inline-block;white-space:normal}
+:where(#report-entry,#report-tracker,#main){scroll-margin-top:145px}
+@media(max-width:660px){
+ .hub-compact-hero{padding:13px 15px;margin-bottom:14px;flex-wrap:wrap;gap:9px}
+ .hub-compact-hero .hero-actions{display:flex;width:100%;justify-content:flex-start}
+ .hub-compact-hero .hero-actions .action{flex:1 1 auto;justify-content:center;text-align:center;padding-inline:10px}
+ .status-player-lookup{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .status-player-lookup :is(input,button){width:100%}
+ .mobile-switcher select{min-height:44px;height:44px}
+ .market-table-scroll{max-height:none;overflow:visible;scrollbar-gutter:auto}
+ #market .table-panel{padding:0;background:none;border:0;overflow:visible;box-shadow:none}
+ #market .market-table-scroll table{display:block;width:100%;min-width:0}
+ #market .market-table-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #market-rows{display:grid;gap:9px}
+ #market-rows .market-item{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;background:#21172d;border:1px solid #49365e;border-radius:10px;padding:10px 12px}
+ #market-rows .market-item td{min-width:0;padding:0;border:0}
+ #market-rows .market-name{font-size:.95rem;font-weight:750;color:#f7edff;grid-column:1/-1}
+ #market-rows .market-availability{grid-column:1/-1;color:#dfc9ee;font-size:.76rem;padding-bottom:4px}
+ #market-rows :is(.market-buy,.market-sell){display:grid;text-align:left;gap:2px;border-top:1px solid #514061;padding-top:6px;font-size:.94rem;font-weight:700}
+ #market-rows .market-cell-label{display:block;color:#e1c7ec;font-weight:600;font-size:.72rem}
+ #market-rows .no-price .market-cell-value{font-weight:500;color:#d3c3dd}
+ #market .empty{border:1px solid #49365e;border-radius:10px}
+ .report-location:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .report-location label:first-of-type{grid-column:auto}
+}
+@media(max-width:370px){
+ .mobile-switcher{gap:7px}
+ .mobile-switcher label{white-space:normal;max-width:5.2rem;line-height:1.2}
+ .status-player-lookup button{padding-inline:8px}
+}

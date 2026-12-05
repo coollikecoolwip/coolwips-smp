@@ -84,20 +84,21 @@
    desktop.addEventListener?.('change', event => {if(event.matches)hideMenu()});
  }
  const navLinks=[...doc.querySelectorAll('#navLinks a[href^="#"]')];
- if('IntersectionObserver' in window){
-   const tracked=navLinks.map(a=>doc.getElementById(a.hash.slice(1))).filter(Boolean);
-   const observer=new IntersectionObserver(entries=>{
-     const visible=entries.filter(e=>e.isIntersecting);
-     if(!visible.length)return;
-     visible.sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
-     const selected=visible[0].target.id;
-     navLinks.forEach(a=>{
-       const active=a.hash==='#'+selected;
-       a.classList.toggle('is-active',active);
-       if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
-     });
-   },{rootMargin:'-20% 0px -55% 0px',threshold:[0,.1,.4]});
-   tracked.forEach(el=>observer.observe(el));
- }
-
+ const sections=navLinks.map(a=>({a,section:doc.getElementById(a.hash.slice(1))})).filter(x=>x.section);
+ const syncNav=()=>{
+   const probe=(nav?.getBoundingClientRect().height||0)+Math.min(130,innerHeight*.17);
+   let active=sections[0];
+   for(const entry of sections)if(entry.section.getBoundingClientRect().top<=probe)active=entry;
+   for(const entry of sections){
+     const selected=entry===active;
+     entry.a.classList.toggle('is-active',selected);
+     if(selected)entry.a.setAttribute('aria-current','location');else entry.a.removeAttribute('aria-current');
+   }
+ };
+ let navFrame=0;
+ const scheduleNav=()=>{if(!navFrame)navFrame=requestAnimationFrame(()=>{navFrame=0;syncNav()})};
+ addEventListener('scroll',scheduleNav,{passive:true});
+ addEventListener('resize',scheduleNav,{passive:true});
+ addEventListener('hashchange',scheduleNav);
+ syncNav();
 })();
