@@ -41,22 +41,20 @@
     },
     greenreaper: {
       name: 'GreenReaperSlayer',
-      role: 'JUNIOR ADMIN',
+      role: 'TRUSTED MEMBERS',
       handle: '@greenreaperslayer',
       image: 'assets/staff/greenreaper.webp',
       alt: "GreenReaperSlayer's Discord avatar",
-      nickname: "Also known as Water Fountain, Ryan, WiFi, and Right Hand.",
-      bio: "GreenReaperSlayer tries to rizz up girls on Roblox with promises of farts and sweet dreams. He also can’t say “hard”—but that hasn't stopped him from trying. GreenReaperSlayer, also known as Water Fountain, sleep calls with ChatGPT every night and somehow still needs it to teach him how to spell “sit.” At this point, ChatGPT is basically raising him.",
-      story: "Family: His dad is a celebrity in the furry community. His mom makes a living selling doors to homeless people. His sisters earn Fortnite V-Bucks by getting homosexual content creators to craft wooden hoes."
+      bio: "GreenReaperSlayer is a Trusted Member of the CoolWips SMP community."
     },
     sparky: {
       name: 'Sparky',
-      role: 'MODERATOR / CONTENT CREATOR',
+      role: 'TRUSTED MEMBERS / CONTENT CREATOR',
       handle: '@sparkyxd',
       image: 'assets/staff/sparky.webp',
       alt: "Sparky's Discord avatar",
-      bio: "Known around the community as Farty or Fart nugget, Sparky is a Moderator and one of the server's standout content creators.",
-      story: "Sparky helps bring new faces into CoolWips SMP through his content. With 50+ confirmed members recruited and a YouTube Short reaching 2.5 million views, he's made a noticeable mark on the community. He's also a Moderator—and, depending on who you ask, better known as Farty or Fart nugget."
+      bio: "Sparky is a Trusted Member and content creator. His videos have helped bring new players to CoolWips SMP.",
+      story: "His YouTube Short reached 2.5 million views, and his content has brought over 50 confirmed members to the community."
     }
   };
   const sequence = ['coolwip', 'kaitlynn', 'orangemike', 'duck', 'greenreaper', 'sparky'];
@@ -85,7 +83,7 @@
     photo.src = data.image;
     photo.alt = data.alt;
     bio.textContent = data.bio;
-    story.textContent = data.story;
+    story.textContent = data.story || ''; story.hidden = !data.story;
     dialog.dataset.person = id;
     const next = sequence[(sequence.indexOf(id) + 1) % sequence.length];
     other.textContent = 'Meet ' + profiles[next].name + ' →';
