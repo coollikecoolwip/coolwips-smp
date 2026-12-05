@@ -161,3 +161,20 @@ tbody tr:hover td{background:#bb8ce30a}
 #player-profile .profile-fact strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
 #player-profile .profile-fact-note{font-size:.82rem;color:#d8c8e7;margin-top:.65rem}
 @media(max-width:420px){#player-profile{align-items:flex-start;flex-wrap:wrap}#player-profile .profile-fact{min-width:min(100%,10rem)}}
+
+
+
+/* Keep economy and profile controls compact and tables readable on phones. */
+@media(max-width:640px){
+ .toolbar input{flex:0 0 auto;min-height:48px}
+ :is(#leaderboards,#market) .table-panel{padding:9px}
+ :is(#leaderboards,#market) .table-scroll table{width:100%;min-width:0;table-layout:fixed}
+ :is(#leaderboards,#market) :is(th,td){padding:10px 5px;font-size:.78rem;overflow-wrap:anywhere;white-space:normal}
+ :is(#leaderboards,#market) th{font-size:.65rem;color:#ead8f9;letter-spacing:.035em}
+ #leaderboards th:first-child{width:15%}
+ #leaderboards th:nth-child(2){width:47%}
+ #market th:first-child{width:33%}
+ #market th:nth-child(2){width:23%}
+ #market th:nth-child(n+3){width:22%}
+}
+
