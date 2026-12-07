@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Page not found | CoolWips SMP</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#17121f;color:#f8f2ff;font:1rem/1.5 system-ui;min-height:100vh;display:grid;place-items:center}main{max-width:35rem;padding:2rem}a{color:#dfbcff}h1{line-height:1.15}
+</style>
+</head>
+<body>
+<main><h1 id="heading">Page not found</h1><p id="details">This page may have moved or the address may be incorrect.</p><p><a id="back" href="/">Back to CoolWips SMP</a></p></main>
+<script>
+(() => {
+  const path = window.location.pathname;
+  if (!/^\/files\/(?=[a-z0-9-]{1,64}\/?$)[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(path)) return;
+  const download = 'https://staff.coolwip.xyz' + path.replace(/\/$/, '');
+  document.getElementById('heading').textContent = 'Opening your download';
+  document.getElementById('details').textContent = 'If the download does not start, use the link below.';
+  const link = document.getElementById('back');
+  link.textContent = 'Download file';
+  link.href = download;
+  window.location.replace(download);
+})();
+</script>
+</body>
+</html>
