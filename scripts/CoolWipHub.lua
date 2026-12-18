@@ -1,6 +1,11 @@
--- CoolWip Standalone QA 1.4.0. Run only in an authorized client context.
+-- CoolWip Standalone QA 1.4.1. Run only in an authorized client context.
+-- Turn on to record startup and request timings. Unexpected errors remain visible.
+local verboseLogging = false
+local animationsEnabled = false
+local sourceStarted = os.clock()
 local function trace(phase,message)
-    print("[CoolWip QA 1.4.0 startup fix] "..phase.." | "..message)
+    if not verboseLogging and not string.find(phase,"ERROR",1,true) and phase~="EARLY RETURN" then return end
+    print("[CoolWip QA 1.4.1] "..phase.." | "..message)
 end
 trace("SOURCE","Lua source reached its first checkpoint.")
 local phase="RUNTIME"
@@ -19,10 +24,6 @@ local players = game:GetService("Players")
 local player = players.LocalPlayer
 if not player then trace("EARLY RETURN","Players.LocalPlayer is unavailable."); return end
 local parent = player:FindFirstChildOfClass("PlayerGui")
-if not parent then
-    trace(phase,"Waiting up to five seconds for PlayerGui.")
-    parent = player:WaitForChild("PlayerGui",5)
-end
 if not parent or not parent:IsA("PlayerGui") then
     trace("EARLY RETURN","PlayerGui is unavailable. No network request was made.")
     return
@@ -30,6 +31,13 @@ end
 trace(phase,"Local PlayerGui is available.")
 phase="GUI"
 trace(phase,"Creating the standalone window before networking.")
+local existing=parent:FindFirstChild("CoolWipStandaloneQA141")
+if existing and existing:GetAttribute("CoolWipQAPerformance")==true then
+    trace("EARLY RETURN","The 1.4.1 window is already running.")
+    return
+end
+local earlierFix=parent:FindFirstChild("CoolWipStandaloneQAStartupFix")
+if earlierFix and earlierFix:GetAttribute("CoolWipQAStartupFix")==true then earlierFix:Destroy() end
 local prior = parent:FindFirstChild("CoolWipStandaloneQA")
 if prior and prior:IsA("ScreenGui") then
     local previousPanel = prior:FindFirstChildOfClass("ScrollingFrame")
@@ -54,14 +62,9 @@ end
 local function round(item, radius)
     make("UICorner", item, {CornerRadius=UDim.new(0,radius)})
 end
-local gui = make("ScreenGui", nil, {Name="CoolWipStandaloneQAStartupFix",ResetOnSpawn=false,DisplayOrder=91})
+local gui = make("ScreenGui",nil,{Name="CoolWipStandaloneQA141",ResetOnSpawn=false,DisplayOrder=91})
 pendingGui=gui
-gui:SetAttribute("CoolWipQAStartupFix",true)
-local previousFix=parent:FindFirstChild(gui.Name)
-if previousFix and previousFix:GetAttribute("CoolWipQAStartupFix")==true then
-    previousFix:Destroy()
-    trace(phase,"Replaced the earlier diagnostic window.")
-end
+gui:SetAttribute("CoolWipQAPerformance",true)
 local panel = make("ScrollingFrame", gui, {
     Position=UDim2.fromScale(.5,.5),AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromScale(.92,.88),
     BackgroundColor3=Color3.fromRGB(16,10,24),BorderSizePixel=0,AutomaticCanvasSize=Enum.AutomaticSize.Y,
@@ -90,6 +93,7 @@ local function optional(name,work)
 end
 local scale
 local function animateOpen()
+    if not animationsEnabled then return end
     optional("open animation",function()
         scale=scale or make("UIScale",panel,{Scale=1})
         scale.Scale=1
@@ -138,10 +142,11 @@ local free = button("Get Free Key",15)
 local freeLink = make("TextBox",panel,{LayoutOrder=16,Size=UDim2.new(1,-6,0,36),Text="",TextEditable=false,
     ClearTextOnFocus=false,Visible=false,TextColor3=light,TextSize=13,BackgroundColor3=panelColor})
 local close = button("Close",18)
-local token, deadline, keyExpiry
+local token, deadline, keyDeadline
 local busy, closing, shown = false,false,false
 local cards, favorites, recent, allowed, favoriteButtons = {}, {}, {}, {}, {}
-local announcements = {}
+local announcements
+local showAnnouncements
 local views = {"All diagnostics","Categories","Favorites","Recently used","Updates"}
 local selectedView=1
 for i, entry in ipairs(fixed) do
@@ -179,11 +184,7 @@ filter.Activated:Connect(function()
     renderCatalog()
 end)
 search:GetPropertyChangedSignal("Text"):Connect(renderCatalog)
-updates.Activated:Connect(function()
-    local latest=announcements[1]
-    notice.Text=type(latest)=="table" and type(latest.title)=="string" and type(latest.body)=="string"
-        and latest.title..": "..string.sub(latest.body,1,160) or "No current announcements."
-end)
+updates.Activated:Connect(function() showAnnouncements() end)
 local function showMask()
     keyBox.TextTransparency = shown and 0 or 1
     mask.Text = shown and "" or string.rep("*",math.min(#keyBox.Text,100))
@@ -213,7 +214,7 @@ local function send(action,data)
     local success,response = pcall(function()
         local http=game:GetService("HttpService")
         return request({Url=action=="claim-link" and "https://staff.coolwip.xyz/v1/free-key/claim-link" or base..action,Method="POST",Headers={
-            ["Content-Type"]="application/json",Accept="application/json",["User-Agent"]="CoolWip-Standalone-QA/1.4.0",
+            ["Content-Type"]="application/json",Accept="application/json",["User-Agent"]="CoolWip-Standalone-QA/1.4.1",
         },Body=action=="claim-link" and "{}" or http:JSONEncode(data)})
     end)
     if not success then
@@ -229,8 +230,8 @@ local function send(action,data)
     return body
 end
 local function clear()
-    token,deadline,keyExpiry=nil,nil,nil
-    allowed,announcements={},{}
+    token,deadline,keyDeadline=nil,nil,nil
+    allowed,announcements={},nil
     renderCatalog()
     search.Visible,filter.Visible,changeKey.Visible,updates.Visible=false,false,false,false
     remember.Visible=true
@@ -240,12 +241,13 @@ local function clear()
     lifetime.Text="Signed out"
 end
 clear()
-local function action(work)
+local function action(work, immediateStatus)
     if busy or closing then
         trace("INTERFACE","Action skipped: another request is active or the window is closing.")
         return
     end
     busy=true
+    if immediateStatus then notice.Text=immediateStatus end
     task.spawn(function()
         local completed=pcall(work)
         busy=false
@@ -271,9 +273,30 @@ free.Activated:Connect(function()
         end
     end)
 end)
-local function applyGrant(body)
+showAnnouncements=function()
+    action(function()
+        if not token or time()>=deadline then
+            clear(); notice.Text=errors.session_ended; return
+        end
+        if not announcements then
+            local result,err=send("menu-announcements",payload({session=token}))
+            if closing then return end
+            if not result or type(result.announcements)~="table" then
+                if err=="session_ended" or err=="restricted" then clear() end
+                notice.Text=errors[err] or errors.malformed
+                return
+            end
+            announcements=result.announcements
+        end
+        local latest=announcements[1]
+        notice.Text=type(latest)=="table" and type(latest.title)=="string" and type(latest.body)=="string"
+            and latest.title..": "..string.sub(latest.body,1,160) or "No current announcements."
+    end)
+end
+local function applyGrant(body,requestStarted)
     if type(body.session)~="string" or #body.session~=43 or not body.session:match("^[%w_%-]+$")
         or type(body.expires)~="number" or type(body.serverTime)~="number" or type(body.entries)~="table" then return false end
+    local renderStarted=os.clock()
     local remaining=body.expires-body.serverTime
     if remaining~=remaining or remaining<=0 or remaining>300 then return false end
     local count=0
@@ -285,15 +308,19 @@ local function applyGrant(body)
         end
     end
     if count==0 then return false end
-    token,deadline,keyExpiry=body.session,time()+remaining,type(body.keyExpires)=="number" and body.keyExpires or nil
+    local elapsed=math.max(0,time()-requestStarted)
+    if remaining<=elapsed then return false end
+    token,deadline=body.session,time()+remaining-elapsed
+    keyDeadline=type(body.keyExpires)=="number" and time()+body.keyExpires-body.serverTime-elapsed or nil
     keyBox.Visible,reveal.Visible,verify.Visible=false,false,false
-    announcements=type(body.announcements)=="table" and body.announcements or {}
+    if type(body.announcements)=="table" then announcements=body.announcements end
     logout.Visible=true
     search.Visible,filter.Visible,changeKey.Visible,updates.Visible=true,true,true,true
     remember.Visible=false
     disclose.Visible=false
     renderCatalog()
     lifetime.Text="Authorized"
+    trace("TIMING",string.format("Catalog %.2f ms",(os.clock()-renderStarted)*1000))
     return true
 end
 verify.Activated:Connect(function()
@@ -301,24 +328,25 @@ verify.Activated:Connect(function()
         local key=keyBox.Text:match("^%s*(.-)%s*$")
         keyBox.Text=""; shown=false; showMask()
         if #key<35 or #key>99 or not key:match("^CW%-[%w_%-]+$") then trace("AUTHENTICATION","Early return: key format rejected locally."); notice.Text=errors.invalid; return end
-        notice.Text="Verifying with Key Manager..."
-        local data={key=key,clientVersion="1.4.0"}
+        local data={key=key,clientVersion="1.4.1",deferAnnouncements=true}
         if shareProfile then
             data.reportedProfile={userId=tostring(player.UserId),username=player.Name,
                 displayName=player.DisplayName,accountDays=player.AccountAge}
         end
         trace("AUTHENTICATION","Submitting verification to the existing Key Manager.")
+        local started, benchmark=time(),os.clock()
         local body,err=send("menu-activate",payload(data))
+        trace("TIMING",string.format("Key verification %.2f ms",(os.clock()-benchmark)*1000))
         trace("AUTHENTICATION",body and "Response received; checking grant shape." or "No usable verification response.")
         if closing then
             if body and type(body.session)=="string" then send("menu-logout",payload({session=body.session})) end
-        elseif body and applyGrant(body) then
+        elseif body and applyGrant(body,started) then
             notice.Text="Key verified. Choose an authorized diagnostic."
         else
             clear()
             notice.Text=errors[err] or errors.malformed
         end
-    end)
+    end,"Verifying with Key Manager...")
 end)
 for _, entry in ipairs(fixed) do
     cards[entry.slug].Activated:Connect(function()
@@ -363,12 +391,13 @@ reopen.Activated:Connect(function()
     animateOpen()
     if token then
         action(function()
-            local current,err=send("menu-view",payload({session=token}))
+            local started=time()
+            local current,err=send("menu-view",payload({session=token,deferAnnouncements=true}))
             if closing then return end
             if not current then clear(); notice.Text=errors[err] or errors.malformed; return end
             current.session=token
             allowed={}
-            if not applyGrant(current) then clear(); notice.Text=errors.malformed end
+            if not applyGrant(current,started) then clear(); notice.Text=errors.malformed end
         end)
     end
 end)
@@ -384,6 +413,7 @@ phase="GUI"
 gui.Parent=parent
 assert(gui.Parent==parent,"GUI could not be attached to PlayerGui")
 trace(phase,"Window mounted.")
+trace("TIMING",string.format("Interface mounted in %.2f ms",(os.clock()-sourceStarted)*1000))
 phase="INTERFACE"
 trace(phase,"Key menu and catalog controls initialized.")
 phase="AUTHENTICATION"
@@ -397,6 +427,8 @@ if type(request)~="function" or not jsonReady then
 else
     trace(phase,"Request and JSON available. Waiting for Verify Key; no network request made.")
 end
+task.defer(function()
+if closing then return end
 optional("window dragging",function()
 title.Active=true
 local input=game:GetService("UserInputService")
@@ -419,6 +451,7 @@ end)
 input.InputEnded:Connect(function(event) if event==drag then drag=nil end end)
 end)
 animateOpen()
+end)
 phase="SESSION CLOCK"
 task.spawn(function()
     while gui.Parent do
@@ -427,7 +460,11 @@ task.spawn(function()
             local left=math.ceil(deadline-time())
             if left<=0 then clear(); notice.Text=errors.session_ended
             else
-                lifetime.Text="Session: "..left.."s  |  "..(keyExpiry and ("Key expires "..os.date("!%Y-%m-%d %H:%M UTC",keyExpiry)) or "No key expiry")
+                local keyLeft=keyDeadline and math.max(0,math.ceil(keyDeadline-time()))
+                local keyLabel=keyLeft and string.format("%dd %02dh %02dm %02ds",
+                    math.floor(keyLeft/86400),math.floor(keyLeft%86400/3600),math.floor(keyLeft%3600/60),keyLeft%60)
+                    or "No key expiry"
+                lifetime.Text="Session: "..left.."s  |  Key: "..keyLabel
             end
         end
     end
