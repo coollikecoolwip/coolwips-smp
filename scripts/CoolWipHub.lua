@@ -133,6 +133,7 @@ local logout = button("Logout",13)
 local changeKey = button("Change Key",14)
 local forgetSaved = button("Forget Saved Authorization",15)
 local refreshCatalog = button("Refresh Catalog",19)
+local retryAuthorization=button("Retry Authorization",9,purple)
 local filter = button("Category: All",6)
 local updates = button("Announcements and updates",12)
 local minimize = button("Minimize",17)
@@ -163,6 +164,7 @@ local freeLink = make("TextBox",panel,{LayoutOrder=16,Size=UDim2.new(1,-6,0,36),
     ClearTextOnFocus=false,Visible=false,TextColor3=light,TextSize=13,BackgroundColor3=panelColor})
 local close = button("Close",18)
 local token, deadline, keyDeadline
+local awaitingValidation=false
 local lastCatalogCheck=-math.huge
 local busy, closing, shown = false,false,false
 local cards, favorites, recent, allowed = {}, {}, {}, {}
@@ -182,7 +184,7 @@ local function renderCatalog()
         local description=string.sub(tostring(info.description or ""),1,130)
         local developer=(info.demo=="testing" or info.premium==1)
         local regular=screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent"
-        local visible=token~=nil and ((regular and not developer) or (screenName=="Developer" and developer))
+        local visible=token~=nil and not awaitingValidation and ((regular and not developer) or (screenName=="Developer" and developer))
             and ((screenName~="Favorites" or favorites[slug]) and (screenName~="Recent" or recent[slug]))
             and (screenName~="Scripts" or selectedCategory==1 or category==categories[selectedCategory])
             and string.find(string.lower(name.." "..description.." "..category),query,1,true)~=nil
@@ -194,7 +196,7 @@ local function renderCatalog()
         card.favorite.Text=favorites[slug] and "★" or "☆"
     end
     local catalogTab=screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent" or screenName=="Developer"
-    emptyCatalog.Visible=token~=nil and catalogTab and not anyVisible
+    emptyCatalog.Visible=token~=nil and not awaitingValidation and catalogTab and not anyVisible
     if emptyCatalog.Visible then
         emptyCatalog.Text=screenName=="Favorites" and "Your favorites will appear here."
             or screenName=="Recent" and "Entries you open will appear here."
@@ -290,6 +292,7 @@ end
 local drawScreen
 local function clear()
     token,deadline,keyDeadline=nil,nil,nil
+    awaitingValidation=false
     allowed,announcements,ordered={},nil,{}
     rebuildCards()
     screenName="Home"
@@ -368,6 +371,7 @@ local function applyGrant(body,requestStarted)
     local elapsed=math.max(0,time()-requestStarted)
     if remaining<=elapsed then return false end
     allowed,ordered=nextEntries,nextOrder
+    awaitingValidation=false
     lastCatalogCheck=time()
     rebuildCards()
     token,deadline=body.session,time()+remaining-elapsed
@@ -410,6 +414,7 @@ verify.Activated:Connect(function()
     end,"Verifying with Key Manager...")
 end)
 launchEntry=function(slug)
+    if awaitingValidation then return end
     local entry=allowed[slug]
     if not entry then return end
     action(function()
@@ -437,7 +442,7 @@ local function forget()
         local old=token
         clear()
         local body=old and send("menu-logout",payload({session=old}))
-        notice.Text=body and body.ok==true and "Signed out." or "Authorization cleared locally. Server logout could not be confirmed."
+        notice.Text=(not old or body and body.ok==true) and "Signed out." or "Authorization cleared locally. Server logout could not be confirmed."
     end)
 end
 logout.Activated:Connect(forget)
@@ -455,6 +460,11 @@ minimize.Activated:Connect(function()
 end)
 local function refreshAuthorized(force)
     if not token or (not force and time()-lastCatalogCheck<15) then return end
+    if time()>=deadline or (keyDeadline and time()>=keyDeadline) then
+        clear()
+        notice.Text=errors.session_ended
+        return
+    end
     action(function()
         local old=token
         local started=time()
@@ -465,7 +475,12 @@ local function refreshAuthorized(force)
                 clear()
                 send("menu-logout",payload({session=old}))
             end
-            notice.Text=errors[err] or errors.malformed
+            if awaitingValidation then
+                notice.Text=(errors[err] or errors.malformed).." Retry authorization to reopen the catalog."
+                drawScreen()
+            else
+                notice.Text=errors[err] or errors.malformed
+            end
             return
         end
         current.session=old
@@ -474,23 +489,38 @@ local function refreshAuthorized(force)
     end)
 end
 refreshCatalog.Activated:Connect(function() refreshAuthorized(true) end)
+retryAuthorization.Activated:Connect(function()
+    if busy then return end
+    notice.Text="Checking your session…"
+    refreshAuthorized(true)
+end)
 local function reopenWindow()
+    if token and not window.Visible then
+        awaitingValidation=true
+        notice.Text="Checking your session…"
+        drawScreen()
+    end
     window.Visible,reopen.Visible=true,false
     animateOpen()
-    refreshAuthorized(true)
+    if awaitingValidation then refreshAuthorized(true) end
 end
 reopen.Activated:Connect(reopenWindow)
 local focusEvent=make("BindableEvent",gui,{Name="ReopenHub"})
 focusEvent.Event:Connect(function(requested)
     reopenWindow()
     if requested~=(individualEntry or "") then
-        notice.Text="Close this window before opening a different access mode."
+        notice.Text="Turn off Remember Authorization and close this window before opening a different access mode."
     end
 end)
 close.Activated:Connect(function()
+    if busy then return end
+    keyBox.Text=""
+    if rememberOn and token and time()<deadline and (not keyDeadline or time()<keyDeadline) then
+        window.Visible,reopen.Visible=false,false
+        return
+    end
     closing=true
     local old=token
-    keyBox.Text=""
     clear()
     gui:Destroy()
     if old then task.spawn(function() send("menu-logout",payload({session=old})) end) end
@@ -523,8 +553,10 @@ collapse.Activated:Connect(function()
     panel.Size=UDim2.new(1,sidebar.Visible and -117 or -24,1,-39)
 end)
 drawScreen=function()
-    local signed=token~=nil
-    local verifyMode=not signed and screenName=="Home"
+    local signed=token~=nil and not awaitingValidation
+    local verifyMode=token==nil and screenName=="Home"
+    retryAuthorization.Visible=awaitingValidation
+    if awaitingValidation then lifetime.Text="Checking authorization" end
     keyBox.Visible,reveal.Visible,verify.Visible,access.Visible=verifyMode,verifyMode,verifyMode,verifyMode and directLaunch
     search.Visible=signed and (screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent" or screenName=="Developer")
     filter.Visible=signed and screenName=="Scripts"
@@ -537,7 +569,8 @@ drawScreen=function()
     end
     local settings=screenName=="Settings"
     remember.Visible,disclose.Visible,animations.Visible=settings,settings and not signed,settings
-    logout.Visible,changeKey.Visible=signed and (screenName=="My Key" or settings),signed and (screenName=="My Key" or settings)
+    logout.Visible,changeKey.Visible=awaitingValidation or signed and (screenName=="My Key" or settings),
+        signed and (screenName=="My Key" or settings)
     forgetSaved.Visible=settings
     refreshCatalog.Visible=signed and (screenName=="Scripts" or screenName=="Developer")
     updates.Visible=signed and screenName=="Home"
@@ -547,7 +580,7 @@ drawScreen=function()
     for _,entry in pairs(allowed) do if entry.demo=="testing" or entry.premium==1 then developerAllowed=true;break end end
     for name,item in pairs(navigation) do
         item.BackgroundColor3=name==screenName and purple or panelColor
-        if name=="Developer" then item.Visible=developerAllowed end
+        if name=="Developer" then item.Visible=signed and developerAllowed end
     end
     renderCatalog()
 end
@@ -558,9 +591,9 @@ for i,name in ipairs(sections) do
     item.TextSize=12
     navigation[name]=item
     item.Activated:Connect(function()
-        if busy then return end
+        if busy or awaitingValidation then return end
         screenName=name
-        if name=="Settings" then notice.Text="Keep your current session while minimized. Closing the Hub or restarting the runtime signs you out."
+        if name=="Settings" then notice.Text="Keep your session when you minimize or close. Reopening checks it again. Restarting the runtime signs you out."
         elseif (name=="Scripts" or name=="Favorites" or name=="Recent" or name=="My Key" or name=="Developer") and not token then
             screenName="Home";notice.Text="Verify a key to open authorized content."
         end
@@ -639,13 +672,13 @@ task.spawn(function()
         task.wait(1)
         if token then
             local left=math.ceil(deadline-time())
-            if left<=0 then clear(); notice.Text=errors.session_ended
+            if left<=0 or (keyDeadline and keyDeadline<=time()) then clear(); notice.Text=errors.session_ended
             else
                 local keyLeft=keyDeadline and math.max(0,math.ceil(keyDeadline-time()))
                 local keyLabel=keyLeft and string.format("%dd %02dh %02dm %02ds",
                     math.floor(keyLeft/86400),math.floor(keyLeft%86400/3600),math.floor(keyLeft%3600/60),keyLeft%60)
                     or "No key expiry"
-                lifetime.Text="Session: "..left.."s  |  Key: "..keyLabel
+                if not awaitingValidation then lifetime.Text="Session: "..left.."s  |  Key: "..keyLabel end
             end
         end
     end
