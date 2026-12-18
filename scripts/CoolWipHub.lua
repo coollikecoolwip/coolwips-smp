@@ -192,7 +192,7 @@ local function renderCatalog()
         anyVisible=anyVisible or visible
         card.frame.LayoutOrder=10+index
         card.open.Text=(info.icon and info.icon~="" and "["..info.icon.."]  " or "")..name.."  ·  v"..tostring(info.version or "?")
-        card.description.Text=description
+        card.description.Text=info.demo=="listing" and ("Catalog only · "..description) or description
         card.favorite.Text=favorites[slug] and "★" or "☆"
     end
     local catalogTab=screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent" or screenName=="Developer"
@@ -361,7 +361,7 @@ local function applyGrant(body,requestStarted)
     local nextEntries,nextOrder={},{}
     for _, entry in ipairs(body.entries) do
         if type(entry)=="table" and type(entry.slug)=="string" and #entry.slug<=40 and entry.slug:match("^[a-z][a-z0-9%-]+$")
-            and builtInResults[entry.demo] and #nextOrder<200
+            and (builtInResults[entry.demo] or entry.demo=='listing') and #nextOrder<200
             and (not individualEntry or individualEntry==entry.slug) and not nextEntries[entry.slug] then
             nextEntries[entry.slug]=entry
             table.insert(nextOrder,entry.slug)
@@ -417,6 +417,7 @@ launchEntry=function(slug)
     if awaitingValidation then return end
     local entry=allowed[slug]
     if not entry then return end
+    if entry.demo=="listing" then notice.Text="This entry is listed. Roblox execution is not connected.";return end
     action(function()
         if not token or time()>=deadline then clear();notice.Text=errors.session_ended;return end
         local body,err=send("menu-run",payload({session=token,slug=slug,requestId=game:GetService("HttpService"):GenerateGUID(false)}))
