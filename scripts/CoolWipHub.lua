@@ -1,25 +1,21 @@
--- CoolWip Standalone QA 1.5.0. Run only in an authorized client context.
+-- CoolWip Hub 1.6.0. Run only in an authorized client context.
 -- Turn on to record startup and request timings. Unexpected errors remain visible.
 local verboseLogging = false
 local animationsEnabled = false
 local sourceStarted = os.clock()
 local function trace(phase,message)
     if not verboseLogging and not string.find(phase,"ERROR",1,true) and phase~="EARLY RETURN" then return end
-    print("[CoolWip QA 1.5.0] "..phase.." | "..message)
+    print("[CoolWip Hub 1.6.0] "..phase.." | "..message)
 end
 trace("SOURCE","Lua source reached its first checkpoint.")
 local phase="RUNTIME"
 local pendingGui
 local requestedEntry = ...
 local function start()
-local directLaunch = requestedEntry=="production-qa-testing"
-local individualEntry = directLaunch and requestedEntry or nil
-local base = "https://staff.coolwip.xyz/v1/hub-diagnostics/"
-local fixed = {
-    {slug="production-qa-testing",title="Testing",marker="testing-ok"},
-    {slug="production-qa-welcome", title="Welcome", marker="welcome-ok"},
-    {slug="production-qa-theme", title="Theme", marker="theme-ok"},
-}
+local directLaunch=type(requestedEntry)=="string" and #requestedEntry<=40 and requestedEntry:match("^[a-z][a-z0-9%-]+$")~=nil
+local individualEntry=directLaunch and requestedEntry or nil
+local base="https://staff.coolwip.xyz/v1/hub-diagnostics/"
+local builtInResults={welcome="welcome-ok",theme="theme-ok",testing="testing-ok"}
 local surface = individualEntry and "direct" or "hub"
 trace(phase,"Resolving Players and the local GUI container.")
 local players = game:GetService("Players")
@@ -35,8 +31,12 @@ phase="GUI"
 trace(phase,"Creating the standalone window before networking.")
 local existing=parent:FindFirstChild("CoolWipStandaloneQA150")
 if existing and existing:GetAttribute("CoolWipQAPerformance")==true then
-    trace("EARLY RETURN","The 1.5.0 window is already running.")
-    return
+    if existing:GetAttribute("HubRelease")=="1.6.0" then
+        local focus=existing:FindFirstChild("ReopenHub")
+        if focus and focus:IsA("BindableEvent") then focus:Fire(individualEntry or "") end
+        return
+    end
+    existing:Destroy()
 end
 local earlierFix=parent:FindFirstChild("CoolWipStandaloneQAStartupFix")
 if earlierFix and earlierFix:GetAttribute("CoolWipQAStartupFix")==true then earlierFix:Destroy() end
@@ -67,11 +67,12 @@ end
 local gui = make("ScreenGui",nil,{Name="CoolWipStandaloneQA150",ResetOnSpawn=false,DisplayOrder=91})
 pendingGui=gui
 gui:SetAttribute("CoolWipQAPerformance",true)
+gui:SetAttribute("HubRelease","1.6.0")
 local window=make("Frame",gui,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
     Size=UDim2.fromScale(.95,.86),BackgroundColor3=Color3.fromRGB(16,10,24),BorderSizePixel=0})
-make("UISizeConstraint",window,{MaxSize=Vector2.new(620,560)})
+local windowLimit=make("UISizeConstraint",window,{MaxSize=Vector2.new(820,650)})
 round(window,14)
-local sidebar=make("Frame",window,{Position=UDim2.fromOffset(8,8),Size=UDim2.new(0,94,1,-16),
+local sidebar=make("ScrollingFrame",window,{CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,Position=UDim2.fromOffset(8,8),Size=UDim2.new(0,94,1,-16),
     BackgroundColor3=panelColor,BorderSizePixel=0})
 round(sidebar,10)
 make("UIPadding",sidebar,{PaddingTop=UDim.new(0,4)})
@@ -92,7 +93,7 @@ local function button(caption,order,color)
     round(item,8)
     return item
 end
-local title = label("CoolWip Hub  /  Standalone QA",1,32)
+local title = label("CoolWip Hub",1,32)
 title.TextColor3, title.TextSize, title.Font = light,20,Enum.Font.GothamBold
 local function optional(name,work)
     local success,err=pcall(work)
@@ -111,31 +112,39 @@ local function animateOpen()
     end)
 end
 phase="INTERFACE"
-trace(phase,"Creating key controls and fixed QA catalog.")
-local notice = label("Ready for verification. Use a temporary, scope-limited QA key.",2,46)
+trace(phase,"Creating verification controls and catalog.")
+local notice = label("Enter your access key.",2,46)
 local lifetime = label("Signed out",3,28)
+local scopeSummary=label("",8,72)
 local search = make("TextBox",panel,{LayoutOrder=5,Size=UDim2.new(1,-6,0,34),Text="",
-    PlaceholderText="Search authorized diagnostics",TextColor3=light,BackgroundColor3=panelColor,BorderSizePixel=0})
+    PlaceholderText="Search scripts",TextColor3=light,BackgroundColor3=panelColor,BorderSizePixel=0})
 round(search,8)
-local keyBox = make("TextBox",panel,{LayoutOrder=4,Size=UDim2.new(1,-6,0,38),Text="",PlaceholderText="Paste QA access key",
+local emptyCatalog=label("",10,42)
+emptyCatalog.Visible=false
+local keyBox = make("TextBox",panel,{LayoutOrder=4,Size=UDim2.new(1,-6,0,38),Text="",PlaceholderText="Paste access key",
     TextColor3=light,BackgroundColor3=panelColor,BorderSizePixel=0,ClearTextOnFocus=false,TextSize=14,Font=Enum.Font.Code})
 round(keyBox,8)
 local mask = make("TextLabel",keyBox,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="",TextColor3=light,TextSize=14})
 local reveal = button("Show key",5)
 local verify = button("Verify Key",6,purple)
-local access=button(individualEntry and "Access: Testing only" or "Access: Universal Hub",7)
+local access=label(directLaunch and "Individual access" or "Universal Hub",7,26)
 
 local logout = button("Logout",13)
 local changeKey = button("Change Key",14)
 local forgetSaved = button("Forget Saved Authorization",15)
 local refreshCatalog = button("Refresh Catalog",19)
-local filter = button("View: All diagnostics",6)
+local filter = button("Category: All",6)
 local updates = button("Announcements and updates",12)
 local minimize = button("Minimize",17)
 local reopen = make("TextButton",gui,{Text="Open CoolWip",Size=UDim2.fromOffset(142,38),Position=UDim2.new(0,14,1,-52),
     Visible=false,BackgroundColor3=purple,TextColor3=light,Font=Enum.Font.GothamBold,TextSize=14})
 round(reopen,8)
-local remember = button("Remember Authorization: Off",6)
+local remember = button("Remember during this run: On",6)
+local animations = button("Window animations: Off",8)
+animations.Activated:Connect(function()
+    animationsEnabled=not animationsEnabled
+    animations.Text="Window animations: "..(animationsEnabled and "On" or "Off")
+end)
 local disclose = button("Share reported Roblox profile: Off",5)
 local shareProfile=false
 disclose.Activated:Connect(function()
@@ -144,67 +153,92 @@ disclose.Activated:Connect(function()
     notice.Text=shareProfile and "Sends username, display name, user ID and account age after successful authentication. See staff.coolwip.xyz/hub-qa-privacy."
         or "Roblox profile reporting is off."
 end)
-local rememberOn=false
+local rememberOn=true
 remember.Activated:Connect(function()
     rememberOn=not rememberOn
-    remember.Text="Remember Authorization: "..(rememberOn and "On" or "Off")
+    remember.Text="Remember during this run: "..(rememberOn and "On" or "Off")
 end)
 local free = button("Get Free Key",15)
 local freeLink = make("TextBox",panel,{LayoutOrder=16,Size=UDim2.new(1,-6,0,36),Text="",TextEditable=false,
     ClearTextOnFocus=false,Visible=false,TextColor3=light,TextSize=13,BackgroundColor3=panelColor})
 local close = button("Close",18)
 local token, deadline, keyDeadline
+local lastCatalogCheck=-math.huge
 local busy, closing, shown = false,false,false
-access.Activated:Connect(function()
-    if busy then return end
-    if individualEntry then individualEntry=nil else individualEntry="production-qa-testing" end
-    surface=individualEntry and "direct" or "hub"
-    access.Text=individualEntry and "Access: Testing only" or "Access: Universal Hub"
-end)
-local cards, favorites, recent, allowed, favoriteButtons = {}, {}, {}, {}, {}
+local cards, favorites, recent, allowed = {}, {}, {}, {}
+local ordered, categories = {}, {}
+local selectedCategory=1
 local screenName="Home"
 local announcements
 local showAnnouncements
-local views = {"All diagnostics","Categories","Favorites","Recently used","Updates"}
-local selectedView=1
-for i, entry in ipairs(fixed) do
-    cards[entry.slug] = button("Run "..entry.title.." diagnostic", 6+2*i-1, purple)
-    favoriteButtons[entry.slug] = button("Add "..entry.title.." to favorites", 6+2*i)
-    favoriteButtons[entry.slug].Visible=false
-    cards[entry.slug].Visible = false
-end
+local launchEntry
 local function renderCatalog()
     local query=string.lower(search.Text)
-    for _,entry in ipairs(fixed) do
-        local info=allowed[entry.slug]
-        local name=info and tostring(info.title or entry.title) or entry.title
-        local description=info and tostring(info.description or "") or ""
-        local text=info and string.lower(name.." "..description.." "..tostring(info.category or "").." "..tostring(info.version or "")) or ""
-        local visible=(screenName=="Catalog" or screenName=="Favorites") and token~=nil and info~=nil and string.find(text,query,1,true)~=nil
-            and ((selectedView~=3 and screenName~="Favorites") or favorites[entry.slug]) and (selectedView~=4 or recent[entry.slug])
-        cards[entry.slug].Visible=visible
-        favoriteButtons[entry.slug].Visible=visible
-        if info then
-            local suffix=selectedView==2 and (" / "..tostring(info.category or "Diagnostics"))
-                or selectedView==5 and (" / v"..tostring(info.version or "?")) or ""
-            local icon=type(info.icon)=="string" and info.icon~="" and ("["..info.icon.."] ") or ""
-            cards[entry.slug].Text=icon.."Run "..name..suffix
-            if description~="" then cards[entry.slug].Text..="\n"..string.sub(description,1,110) end
-            cards[entry.slug].TextWrapped=true
-            cards[entry.slug].Size=UDim2.new(1,-6,0,description~="" and 54 or 34)
-        end
+    local anyVisible=false
+    for index,slug in ipairs(ordered) do
+        local info,card=allowed[slug],cards[slug]
+        local category=tostring(info.category or "Scripts")
+        local name=tostring(info.title or slug)
+        local description=string.sub(tostring(info.description or ""),1,130)
+        local developer=(info.demo=="testing" or info.premium==1)
+        local regular=screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent"
+        local visible=token~=nil and ((regular and not developer) or (screenName=="Developer" and developer))
+            and ((screenName~="Favorites" or favorites[slug]) and (screenName~="Recent" or recent[slug]))
+            and (screenName~="Scripts" or selectedCategory==1 or category==categories[selectedCategory])
+            and string.find(string.lower(name.." "..description.." "..category),query,1,true)~=nil
+        card.frame.Visible=visible
+        anyVisible=anyVisible or visible
+        card.frame.LayoutOrder=10+index
+        card.open.Text=(info.icon and info.icon~="" and "["..info.icon.."]  " or "")..name.."  ·  v"..tostring(info.version or "?")
+        card.description.Text=description
+        card.favorite.Text=favorites[slug] and "★" or "☆"
+    end
+    local catalogTab=screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent" or screenName=="Developer"
+    emptyCatalog.Visible=token~=nil and catalogTab and not anyVisible
+    if emptyCatalog.Visible then
+        emptyCatalog.Text=screenName=="Favorites" and "Your favorites will appear here."
+            or screenName=="Recent" and "Entries you open will appear here."
+            or "No authorized entries match this view."
     end
 end
-for _,entry in ipairs(fixed) do
-    favoriteButtons[entry.slug].Activated:Connect(function()
-        favorites[entry.slug]=not favorites[entry.slug]
-        favoriteButtons[entry.slug].Text=(favorites[entry.slug] and "Remove favorite: " or "Add favorite: ")..entry.title
-        renderCatalog()
-    end)
+local function rebuildCards()
+    for slug,card in pairs(cards) do
+        if not allowed[slug] then card.frame:Destroy();cards[slug]=nil end
+    end
+    local seen={}
+    local previousCategory=categories[selectedCategory]
+    categories={"All"}
+    for _,slug in ipairs(ordered) do
+        local info=allowed[slug]
+        local category=tostring(info.category or "Scripts")
+        if info.demo~="testing" and info.premium~=1 and not seen[category] then
+            seen[category]=true;table.insert(categories,category)
+        end
+        if not cards[slug] then
+            local frame=make("Frame",panel,{Size=UDim2.new(1,-8,0,72),Visible=false,
+                BackgroundColor3=panelColor,BorderSizePixel=0})
+            round(frame,10)
+            local open=make("TextButton",frame,{Position=UDim2.fromOffset(12,5),Size=UDim2.new(1,-60,0,29),
+                BackgroundTransparency=1,TextColor3=light,TextXAlignment=Enum.TextXAlignment.Left,
+                Font=Enum.Font.GothamBold,TextSize=14,TextTruncate=Enum.TextTruncate.AtEnd})
+            local description=make("TextLabel",frame,{Position=UDim2.fromOffset(12,35),Size=UDim2.new(1,-60,0,29),
+                BackgroundTransparency=1,TextColor3=muted,TextXAlignment=Enum.TextXAlignment.Left,
+                Font=Enum.Font.Gotham,TextSize=12,TextWrapped=true})
+            local favorite=make("TextButton",frame,{Position=UDim2.new(1,-43,0,12),Size=UDim2.fromOffset(33,33),
+                BackgroundColor3=purple,TextColor3=light,Font=Enum.Font.Gotham,TextSize=18})
+            round(favorite,8)
+            open.Activated:Connect(function() launchEntry(slug) end)
+            favorite.Activated:Connect(function() favorites[slug]=not favorites[slug];renderCatalog() end)
+            cards[slug]={frame=frame,open=open,description=description,favorite=favorite}
+        end
+    end
+    selectedCategory=table.find(categories,previousCategory) or 1
+    filter.Text="Category: "..categories[selectedCategory]
 end
 filter.Activated:Connect(function()
-    selectedView=selectedView%#views+1
-    filter.Text="View: "..views[selectedView]
+    if #categories==0 then return end
+    selectedCategory=selectedCategory%#categories+1
+    filter.Text="Category: "..categories[selectedCategory]
     renderCatalog()
 end)
 search:GetPropertyChangedSignal("Text"):Connect(renderCatalog)
@@ -220,8 +254,8 @@ reveal.Activated:Connect(function() shown=not shown; showMask() end)
 local errors = {
     invalid="Invalid key.", expired="Key expired.", suspended="Key suspended.", revoked="Key revoked.",
     restricted="This key lacks permission.", in_use="Session limit reached.", blocked="Installation blocked.",
-    maintenance="Diagnostics are in maintenance.", session_ended="Authorization ended. Verify again.",
-    unavailable="This diagnostic is unavailable.", offline="HTTPS request failed.", malformed="Unexpected server response.",
+    maintenance="The Hub is in maintenance.", session_ended="Authorization ended. Verify again.",
+    unavailable="This entry is unavailable.", offline="HTTPS request failed.", malformed="Unexpected server response.",
     unsupported="This runtime has no supported request function or JSON service.",
     throttled="Too many requests. Wait and try again.",
 }
@@ -238,7 +272,7 @@ local function send(action,data)
     local success,response = pcall(function()
         local http=game:GetService("HttpService")
         return request({Url=action=="claim-link" and "https://staff.coolwip.xyz/v1/free-key/claim-link" or base..action,Method="POST",Headers={
-            ["Content-Type"]="application/json",Accept="application/json",["User-Agent"]="CoolWip-Standalone-QA/1.5.0",
+            ["Content-Type"]="application/json",Accept="application/json",["User-Agent"]="CoolWip-Hub/1.6.0",
         },Body=action=="claim-link" and "{}" or http:JSONEncode(data)})
     end)
     if not success then
@@ -256,8 +290,8 @@ end
 local drawScreen
 local function clear()
     token,deadline,keyDeadline=nil,nil,nil
-    allowed,announcements={},nil
-    renderCatalog()
+    allowed,announcements,ordered={},nil,{}
+    rebuildCards()
     screenName="Home"
     if drawScreen then drawScreen() end
     lifetime.Text="Signed out"
@@ -321,22 +355,30 @@ local function applyGrant(body,requestStarted)
     local renderStarted=os.clock()
     local remaining=body.expires-body.serverTime
     if remaining~=remaining or remaining<=0 or remaining>300 then return false end
-    local nextEntries, count={},0
+    local nextEntries,nextOrder={},{}
     for _, entry in ipairs(body.entries) do
-        if type(entry)=="table" and type(entry.slug)=="string" and cards[entry.slug]
+        if type(entry)=="table" and type(entry.slug)=="string" and #entry.slug<=40 and entry.slug:match("^[a-z][a-z0-9%-]+$")
+            and builtInResults[entry.demo] and #nextOrder<200
             and (not individualEntry or individualEntry==entry.slug) and not nextEntries[entry.slug] then
             nextEntries[entry.slug]=entry
-            count+=1
+            table.insert(nextOrder,entry.slug)
         end
     end
-    if count==0 then return false end
+    if #nextOrder==0 then return false end
     local elapsed=math.max(0,time()-requestStarted)
     if remaining<=elapsed then return false end
-    allowed=nextEntries
+    allowed,ordered=nextEntries,nextOrder
+    lastCatalogCheck=time()
+    rebuildCards()
     token,deadline=body.session,time()+remaining-elapsed
     keyDeadline=type(body.keyExpires)=="number" and time()+body.keyExpires-body.serverTime-elapsed or nil
     if type(body.announcements)=="table" then announcements=body.announcements end
-    if screenName=="Home" then screenName="Catalog" end
+    local hasDeveloper=false
+    for _,entry in pairs(allowed) do if entry.demo=="testing" or entry.premium==1 then hasDeveloper=true;break end end
+    if screenName=="Home" or (screenName=="Developer" and not hasDeveloper) then
+        screenName="Developer"
+        for _,slug in ipairs(ordered) do if allowed[slug].demo~="testing" and allowed[slug].premium~=1 then screenName="Scripts";break end end
+    end
     drawScreen()
     lifetime.Text="Authorized"
     trace("TIMING",string.format("Catalog %.2f ms",(os.clock()-renderStarted)*1000))
@@ -347,7 +389,7 @@ verify.Activated:Connect(function()
         local key=keyBox.Text:match("^%s*(.-)%s*$")
         keyBox.Text=""; shown=false; showMask()
         if #key<35 or #key>99 or not key:match("^CW%-[%w_%-]+$") then trace("AUTHENTICATION","Early return: key format rejected locally."); notice.Text=errors.invalid; return end
-        local data={key=key,clientVersion="1.5.0",deferAnnouncements=true}
+        local data={key=key,clientVersion="1.6.0",deferAnnouncements=true}
         if shareProfile then
             data.reportedProfile={userId=tostring(player.UserId),username=player.Name,
                 displayName=player.DisplayName,accountDays=player.AccountAge}
@@ -367,27 +409,28 @@ verify.Activated:Connect(function()
         end
     end,"Verifying with Key Manager...")
 end)
-for _, entry in ipairs(fixed) do
-    cards[entry.slug].Activated:Connect(function()
-        action(function()
-            if not token or time()>=deadline then clear(); notice.Text=errors.session_ended; return end
-            notice.Text="Checking authorization..."
-            local body,err=send("menu-run",payload({session=token,slug=entry.slug,
-                requestId=game:GetService("HttpService"):GenerateGUID(false)}))
-            if closing then return end
-            if body and body.slug==entry.slug and body.result==entry.marker then
-                recent[entry.slug]=true
-                notice.Text=entry.slug=="production-qa-testing" and "PASS: authorization, approved catalog scope, and fixed QA response." or entry.title.." diagnostic passed."
-            else
-                if err=="session_ended" or err=="restricted" or err=="unavailable" or err=="maintenance" then
-                    local old=token
-                    clear()
-                    send("menu-logout",payload({session=old}))
-                end
-                notice.Text=errors[err] or errors.malformed
+launchEntry=function(slug)
+    local entry=allowed[slug]
+    if not entry then return end
+    action(function()
+        if not token or time()>=deadline then clear();notice.Text=errors.session_ended;return end
+        local body,err=send("menu-run",payload({session=token,slug=slug,requestId=game:GetService("HttpService"):GenerateGUID(false)}))
+        if closing then return end
+        if body and body.slug==slug and body.result==builtInResults[entry.demo] then
+            recent[slug]=true
+            notice.Text=entry.demo=="testing" and "Testing checks passed." or entry.title.." is ready."
+        else
+            if err=="session_ended" or err=="restricted" or err=="maintenance" then
+                local old=token;clear();send("menu-logout",payload({session=old}))
+            elseif err=="unavailable" then
+                allowed[slug]=nil
+                local position=table.find(ordered,slug)
+                if position then table.remove(ordered,position) end
+                rebuildCards();drawScreen()
             end
-        end)
-    end)
+            notice.Text=errors[err] or errors.malformed
+        end
+    end,"Opening "..tostring(entry.title or slug).."…")
 end
 local function forget()
     action(function()
@@ -401,7 +444,7 @@ logout.Activated:Connect(forget)
 changeKey.Activated:Connect(forget)
 forgetSaved.Activated:Connect(function()
     rememberOn=false
-    remember.Text="Remember Authorization: Off"
+    remember.Text="Remember during this run: Off"
     forget()
 end)
 minimize.Activated:Connect(function()
@@ -410,8 +453,8 @@ minimize.Activated:Connect(function()
     if not rememberOn and token then forget() end
     window.Visible,reopen.Visible=false,true
 end)
-local function refreshAuthorized()
-    if not token then return end
+local function refreshAuthorized(force)
+    if not token or (not force and time()-lastCatalogCheck<15) then return end
     action(function()
         local old=token
         local started=time()
@@ -426,14 +469,23 @@ local function refreshAuthorized()
             return
         end
         current.session=old
-        if not applyGrant(current,started) then clear(); notice.Text=errors.malformed end
+        if not applyGrant(current,started) then clear(); notice.Text=errors.malformed
+        elseif force then notice.Text="Catalog is up to date." end
     end)
 end
-refreshCatalog.Activated:Connect(refreshAuthorized)
-reopen.Activated:Connect(function()
+refreshCatalog.Activated:Connect(function() refreshAuthorized(true) end)
+local function reopenWindow()
     window.Visible,reopen.Visible=true,false
     animateOpen()
-    refreshAuthorized()
+    refreshAuthorized(true)
+end
+reopen.Activated:Connect(reopenWindow)
+local focusEvent=make("BindableEvent",gui,{Name="ReopenHub"})
+focusEvent.Event:Connect(function(requested)
+    reopenWindow()
+    if requested~=(individualEntry or "") then
+        notice.Text="Close this window before opening a different access mode."
+    end
 end)
 close.Activated:Connect(function()
     closing=true
@@ -443,23 +495,60 @@ close.Activated:Connect(function()
     gui:Destroy()
     if old then task.spawn(function() send("menu-logout",payload({session=old})) end) end
 end)
-local sections = {"Home","Catalog","Favorites","Settings","My Key","Get Free Key"}
+local sections={"Home","Scripts","Favorites","Recent","My Key","Settings","Get Free Key","Developer"}
 local navigation={}
+local collapse=make("TextButton",window,{Position=UDim2.fromOffset(8,4),Size=UDim2.fromOffset(34,26),
+    BackgroundColor3=purple,TextColor3=light,Text="≡",ZIndex=4})
+round(collapse,7)
+local resize=make("TextButton",window,{AnchorPoint=Vector2.new(1,1),Position=UDim2.fromScale(.99,.99),
+    Size=UDim2.fromOffset(30,24),BackgroundColor3=purple,TextColor3=light,Text="↘",ZIndex=4})
+round(resize,7)
+local maximize=button("Maximize",24)
+local expanded=false
+local savedSize,savedPosition
+maximize.Activated:Connect(function()
+    if expanded then
+        windowLimit.MaxSize=Vector2.new(820,650);window.Position=savedPosition;window.Size=savedSize
+    else
+        savedPosition,savedSize=window.Position,window.Size
+        windowLimit.MaxSize=Vector2.new(1920,1200);window.Position=UDim2.fromScale(.5,.5);window.Size=UDim2.fromScale(.97,.94)
+    end
+    expanded=not expanded;maximize.Text=expanded and "Restore" or "Maximize"
+end)
+sidebar.Position=UDim2.fromOffset(8,34)
+sidebar.Size=UDim2.new(0,94,1,-42)
+collapse.Activated:Connect(function()
+    sidebar.Visible=not sidebar.Visible
+    panel.Position=UDim2.fromOffset(sidebar.Visible and 109 or 12,32)
+    panel.Size=UDim2.new(1,sidebar.Visible and -117 or -24,1,-39)
+end)
 drawScreen=function()
     local signed=token~=nil
     local verifyMode=not signed and screenName=="Home"
-    keyBox.Visible,reveal.Visible,verify.Visible,access.Visible=verifyMode,verifyMode,verifyMode,verifyMode and not directLaunch
-    search.Visible=signed and (screenName=="Catalog" or screenName=="Favorites")
-    filter.Visible=signed and screenName=="Catalog"
+    keyBox.Visible,reveal.Visible,verify.Visible,access.Visible=verifyMode,verifyMode,verifyMode,verifyMode and directLaunch
+    search.Visible=signed and (screenName=="Scripts" or screenName=="Favorites" or screenName=="Recent" or screenName=="Developer")
+    filter.Visible=signed and screenName=="Scripts"
+    scopeSummary.Visible=signed and screenName=="My Key"
+    if scopeSummary.Visible then
+        local names={}
+        for index=1,math.min(#ordered,8) do names[index]=tostring(allowed[ordered[index]].title or ordered[index]) end
+        if #ordered>8 then table.insert(names,"and "..(#ordered-8).." more") end
+        scopeSummary.Text="Allowed entries: "..table.concat(names,", ")
+    end
     local settings=screenName=="Settings"
-    remember.Visible,disclose.Visible=settings,settings and not signed
+    remember.Visible,disclose.Visible,animations.Visible=settings,settings and not signed,settings
     logout.Visible,changeKey.Visible=signed and (screenName=="My Key" or settings),signed and (screenName=="My Key" or settings)
     forgetSaved.Visible=settings
-    refreshCatalog.Visible=signed and screenName=="Catalog"
+    refreshCatalog.Visible=signed and (screenName=="Scripts" or screenName=="Developer")
     updates.Visible=signed and screenName=="Home"
     free.Visible=screenName=="Get Free Key"
     freeLink.Visible=screenName=="Get Free Key" and freeLink.Text~=""
-    for name,item in pairs(navigation) do item.BackgroundColor3=name==screenName and purple or panelColor end
+    local developerAllowed=false
+    for _,entry in pairs(allowed) do if entry.demo=="testing" or entry.premium==1 then developerAllowed=true;break end end
+    for name,item in pairs(navigation) do
+        item.BackgroundColor3=name==screenName and purple or panelColor
+        if name=="Developer" then item.Visible=developerAllowed end
+    end
     renderCatalog()
 end
 for i,name in ipairs(sections) do
@@ -471,19 +560,24 @@ for i,name in ipairs(sections) do
     item.Activated:Connect(function()
         if busy then return end
         screenName=name
-        if name=="Settings" then notice.Text="Authorization stays in memory. Closing forgets it."
-        elseif (name=="Catalog" or name=="Favorites" or name=="My Key") and not token then
+        if name=="Settings" then notice.Text="Keep your current session while minimized. Closing the Hub or restarting the runtime signs you out."
+        elseif (name=="Scripts" or name=="Favorites" or name=="Recent" or name=="My Key" or name=="Developer") and not token then
             screenName="Home";notice.Text="Verify a key to open authorized content."
         end
         drawScreen()
+        if name=="Scripts" or name=="Favorites" or name=="Recent" or name=="Developer" then refreshAuthorized(false) end
     end)
 end
-for i,item in ipairs({minimize,close}) do
-    item.Parent=sidebar
-    item.LayoutOrder=#sections+i
-    item.Size=UDim2.new(1,-8,0,28)
-    item.TextSize=12
+for i,item in ipairs({close,maximize,minimize}) do
+    item.Parent=window
+    item.AnchorPoint=Vector2.new(1,0)
+    item.Position=UDim2.new(1,-8-(i-1)*55,0,4)
+    item.Size=UDim2.fromOffset(51,24)
+    item.TextSize=11
+    item.ZIndex=4
 end
+panel.Position=UDim2.fromOffset(109,32)
+panel.Size=UDim2.new(1,-117,1,-39)
 clear()
 phase="GUI"
 gui.Parent=parent
@@ -508,10 +602,15 @@ if closing then return end
 optional("window dragging",function()
 title.Active=true
 local input=game:GetService("UserInputService")
-local drag, pointerStart, panelStart
+local drag, pointerStart, panelStart, resizeStart
 title.InputBegan:Connect(function(event)
     if event.UserInputType==Enum.UserInputType.MouseButton1 or event.UserInputType==Enum.UserInputType.Touch then
-        drag,pointerStart,panelStart=event,event.Position,window.Position
+        drag,pointerStart,panelStart,resizeStart=event,event.Position,window.Position,nil
+    end
+end)
+resize.InputBegan:Connect(function(event)
+    if not expanded and (event.UserInputType==Enum.UserInputType.MouseButton1 or event.UserInputType==Enum.UserInputType.Touch) then
+        drag,pointerStart,resizeStart=event,event.Position,window.AbsoluteSize
     end
 end)
 input.InputChanged:Connect(function(event)
@@ -519,6 +618,12 @@ input.InputChanged:Connect(function(event)
     local delta=event.Position-pointerStart
     local viewport=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
     if not viewport then return end
+    if resizeStart then
+        local maxX,maxY=math.max(1,viewport.X-16),math.max(1,viewport.Y-16)
+        window.Size=UDim2.fromOffset(math.clamp(resizeStart.X+delta.X,math.min(330,maxX),maxX),
+            math.clamp(resizeStart.Y+delta.Y,math.min(320,maxY),maxY))
+        return
+    end
     local origin=Vector2.new(panelStart.X.Scale*viewport.X+panelStart.X.Offset,panelStart.Y.Scale*viewport.Y+panelStart.Y.Offset)
     local half=window.AbsoluteSize/2
     window.Position=UDim2.fromOffset(math.clamp(origin.X+delta.X,half.X,math.max(half.X,viewport.X-half.X)),
