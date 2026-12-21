@@ -21,9 +21,14 @@
     document.title='CoolWips Video';
     document.body.classList.add('video-watch-host');
     const ui=document.querySelector('main'); ui.id='watch';
-    ui.querySelector('#heading').textContent='CoolWips Video';
-    ui.querySelector('#details').textContent='Opening video…';
-    ui.querySelector('#back').parentElement.remove();
+    const frame=document.createElement('iframe');
+    frame.title='CoolWips video player';
+    frame.referrerPolicy='no-referrer';
+    frame.setAttribute('sandbox','allow-same-origin allow-scripts');
+    frame.allow='fullscreen';
+    frame.allowFullscreen=true;
+    frame.src='https://staff.coolwip.xyz/watch/embed?video='+encodeURIComponent(video[1]);
+    ui.replaceChildren(frame);
     return;
   }
   if (!/^\/files\/(?=[a-z0-9-]{1,64}\/?$)[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(path)) return;
@@ -36,6 +41,6 @@
   window.location.replace(download);
 })();
 </script>
-<script src="/videos/player.js" defer></script>
+
 </body>
 </html>
