@@ -8,7 +8,13 @@
 <title>Page not found | CoolWips SMP</title>
 <style>
 :root{color-scheme:dark}body{margin:0;background:#17121f;color:#f8f2ff;font:1rem/1.5 system-ui;min-height:100vh;display:grid;place-items:center}main{max-width:35rem;padding:2rem}a{color:#dfbcff}h1{line-height:1.15}
-.video-watch-host{display:block}.video-watch-host main{width:100%;padding:0;max-width:none}.video-watch-host iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
+.video-watch-host{display:block;background:#100916}
+.video-watch-host main{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;max-width:none;height:100vh;height:100dvh;padding:0}
+.video-watch-host iframe{display:block;width:100%;height:100%;border:0}
+.video-catalog-nav{padding:6px clamp(12px,3vw,40px);border-bottom:1px solid #412c51;background:#171022}
+.video-catalog-back{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid #624583;border-radius:10px;background:#271838;color:#f8efff;text-decoration:none;font-size:.875rem;font-weight:650}
+.video-catalog-back:hover{background:#402759;border-color:#bc91f1}
+.video-catalog-back:focus-visible{outline:2px solid #e7caff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -28,7 +34,18 @@
     frame.allow='fullscreen';
     frame.allowFullscreen=true;
     frame.src='https://staff.coolwip.xyz/watch/embed?video='+encodeURIComponent(video[1]);
-    ui.replaceChildren(frame);
+    const nav=document.createElement('nav');
+    nav.className='video-catalog-nav';
+    nav.setAttribute('aria-label','Video navigation');
+    const catalog=document.createElement('a');
+    catalog.className='video-catalog-back';
+    catalog.href='https://staff.coolwip.xyz/watch-video/catalog';
+    const arrow=document.createElement('span');
+    arrow.setAttribute('aria-hidden','true');
+    arrow.textContent='←';
+    catalog.append(arrow,'Back to catalog');
+    nav.append(catalog);
+    ui.replaceChildren(nav,frame);
     return;
   }
   if (!/^\/files\/(?=[a-z0-9-]{1,64}\/?$)[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(path)) return;
