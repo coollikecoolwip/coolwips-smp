@@ -30,7 +30,7 @@
     const frame=document.createElement('iframe');
     frame.title='CoolWips video player';
     frame.referrerPolicy='no-referrer';
-    frame.setAttribute('sandbox','allow-same-origin allow-scripts');
+    frame.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms');
     frame.allow='fullscreen';
     frame.allowFullscreen=true;
     frame.src='https://staff.coolwip.xyz/watch/embed?video='+encodeURIComponent(video[1]);
