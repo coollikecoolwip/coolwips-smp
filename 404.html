@@ -15,6 +15,11 @@
 .video-catalog-back{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid #624583;border-radius:10px;background:#271838;color:#f8efff;text-decoration:none;font-size:.875rem;font-weight:650}
 .video-catalog-back:hover{background:#402759;border-color:#bc91f1}
 .video-catalog-back:focus-visible{outline:2px solid #e7caff;outline-offset:2px}
+/* Give landscape phones the full player. The catalog link returns in portrait. */
+@media (orientation:landscape) and (max-width:1100px) and (max-height:540px){
+  .video-watch-host main{grid-template-rows:minmax(0,1fr)}
+  .video-watch-host .video-catalog-nav{display:none}
+}
 </style>
 </head>
 <body>
